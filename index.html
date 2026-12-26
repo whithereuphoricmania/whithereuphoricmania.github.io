@@ -277,6 +277,12 @@ body[data-view=response] #beam{opacity:.14}
 #finalCheck .contacts input{min-width:0;width:100%;max-width:100%;margin:0;box-sizing:border-box;font-size:1.16rem}
 #finalCheck>.note{margin-inline:auto;max-width:60ch;text-wrap:pretty;text-align:center}
 #finalCheck .journey{display:flex;justify-content:center;margin-top:1.15rem}
+#otherDrafts{margin:1rem auto;padding:1rem;border:1px solid var(--gold);border-radius:.7rem}
+#reviewDrafts{display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+#reviewDrafts button{padding:.35rem 0;color:var(--gold);font-size:1.1rem;text-decoration:underline}
+#otherDrafts label{display:flex;align-items:center;gap:.8rem;cursor:pointer}
+#discardDrafts{flex:none;accent-color:var(--gold);width:1.4rem;height:1.4rem}
+#supportedFormats{font-size:1.05rem;max-width:40ch;margin:auto}
 #finalCheck #submit,#restart,#alternative button,#info .closeInfo{
   max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere
 }
@@ -570,6 +576,60 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
  .film.prologue #speaker{font-size:1.29rem}
  .film .opening .eyebrow{font-size:.92rem}
 }
+/* The response controls remain reachable when the questions fill a short screen. */
+.prompts.compact{height:100vh;height:100dvh;padding:clamp(66px,3.8rem,86px) 4vw .25rem;justify-content:flex-start}
+.prompts.compact .tableau{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;width:100%;height:100%;min-height:0}
+.prompts.compact #promptTitle{margin-bottom:.7rem}
+.prompts.compact #cueList{grid-row:2;min-width:0;min-height:0;overflow-y:auto;max-width:100%;width:fit-content;overflow-wrap:anywhere;gap:.78rem;align-content:safe center;
+ padding:.15rem .5rem .45rem 0;scrollbar-color:#987952 #241d13;scrollbar-width:thin;overscroll-behavior:contain}
+.prompts.compact #cueList:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.prompts.compact .response-space{grid-row:3;min-width:0;margin-top:.55rem;border-top:1px solid #eac79255;padding:.55rem 0 max(.3rem,env(safe-area-inset-bottom))}
+.prompts.compact .options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:auto;max-width:42rem;gap:.5rem}
+.prompts.compact .options button{background:#231b13;border:1px solid #e8c18d9c;border-radius:.65rem;color:#f8dfbc;
+ font:600 clamp(1rem,2.3vw,1.22rem)/1.2 "Segoe UI",Arial,sans-serif;align-items:center;justify-content:center;padding:.4rem .22rem;min-height:3rem}
+.prompts.compact .options button:is(:hover,:focus-visible){background:#ffdeab;color:#1a110a}
+.prompts.compact .ring{display:none}
+.prompts.compact .subline{font-size:1rem;margin-bottom:.5rem}
+.prompts.compact a.choice-email{margin-top:0;font-size:1rem;min-height:44px}
+.prompts.compact.revealing #answers{display:none}
+.prompts.compact #skipCue{margin:0}
+.prompts.compact #cueList li{scroll-margin-block:.5rem}
+.compose .desk-base{padding-bottom:env(safe-area-inset-bottom)}
+@media(min-width:701px) and (min-height:540px){
+ .large .compose .folio{grid-template-columns:minmax(0,1fr) minmax(0,43%)}
+ .large .compose #hints{align-items:safe center;overflow-y:auto;max-height:54vh;margin-block:.95rem;scrollbar-color:#987952 #241d13}
+ .large .compose #hints li+li{margin-top:.72rem}
+ .large .compose #words{max-height:58vh;padding:1rem}
+}
+@media(min-width:841px){
+ .large .film:not(.prologue) #dunnerQuote{font-size:clamp(2rem,min(4vw,7vh),3rem)}
+ .large .film .opening h1{font-size:clamp(2rem,4.22vw,3.4rem)}
+ .large .film .invitation{font-size:1.14rem;line-height:1.32}
+ .large .film .film-next button{font-size:1.1rem;padding:.72em 1em}
+ .large .film .film-grid{margin-top:1.15rem}
+}
+.film #readClip{position:absolute;left:clamp(.5rem,2vw,2rem);top:clamp(.65rem,2vh,1.45rem);padding:0 .25rem;min-height:48px;color:#dfd5c6;text-decoration:underline;text-underline-offset:.21em;font-size:1rem;z-index:3}
+#clipDigest{width:min(42rem,94vw);max-height:90dvh;color:var(--ink);background:#15120f;padding:clamp(1.2rem,4vw,2.3rem);border:1px solid #8f7857;border-radius:1rem;line-height:1.5}
+#clipDigest::backdrop{background:#000b}
+#clipDigest p{margin:1.15rem 0}
+#clipDigest h2{font-size:clamp(1.8rem,4vw,2.25rem)}
+#clipDigest strong{font-weight:600;color:var(--gold)}
+@media(max-width:840px){.film .opening{align-items:center}.film-next{width:100%}}
+@media(max-width:600px){
+ .film #readClip{top:.28rem;left:.6rem;font-size:clamp(16px,1rem,20px)}
+ .film:not(.prologue){padding-top:max(3.3rem,60px)}
+ .compose .desk-base{gap:.45rem}
+ .prompts.compact .options{gap:.34rem}
+ .prompts.compact .options button{font-size:clamp(17px,1rem,21px)}
+}
+@media(max-width:380px){.film #readClip{font-size:16px;left:.25rem}}
+@media(max-height:520px){
+ .prompts.compact .subline{display:none}
+ .prompts.compact .response-space{padding:.28rem 0}
+ .prompts.compact .options button{min-height:48px}
+ .prompts.compact{padding-top:58px}
+ .prompts.compact #promptTitle{position:absolute;top:14px;left:calc(5vw + 5.7rem);right:5vw;font-size:.85rem}
+}
 </style>
 </head>
 <body>
@@ -612,6 +672,7 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
         <button id="replayClip" class="quiet" hidden>Watch again</button>
       </div>
     </div>
+    <button type="button" class="film-extra" id="readClip" aria-haspopup="dialog">Read summary</button>
     <div id="access" class="film-extra">
       <div class="sizes" role="group" aria-label="Text size">
         <button type="button" id="smaller" aria-label="Decrease text size" title="Decrease text size">A−</button>
@@ -639,28 +700,29 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
   
   <section data-scene="practice" class="scene practice" hidden>
     <div class="practice-frame">
-      <p class="eyebrow" id="contextLabel">Early practice · Optional</p>
+      <p class="eyebrow" id="contextLabel">Early practice</p>
       <div class="practice-item">
         <h2 tabindex="-1"><label for="year">When did you first regularly see patients with mania?</label></h2>
         <div class="tile-grid" id="decades" role="group" aria-label="Pick a decade">
-          <button>1950s</button><button>1960s</button><button>1970s</button><button>1980s</button>
-          <button>1990s</button><button>2000s</button><button>2010s</button><button>2020s</button>
+          <button data-value="1950s">1950s</button><button data-value="1960s">1960s</button><button data-value="1970s">1970s</button><button data-value="1980s">1980s</button>
+          <button data-value="1990s">1990s</button><button data-value="2000s">2000s</button><button data-value="2010s">2010s</button><button data-value="2020s">2020s</button>
         </div>
-        <input id="year" type="text" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="Or enter a year">
+        <input id="year" type="text" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="Or enter a year" aria-describedby="practiceError" required>
       </div>
       <div class="practice-item" hidden>
-        <h2 tabindex="-1"><label for="place">Where did you see most of those patients in your first five years?</label></h2>
-        <p id="placeHint">You can name a hospital, city, region or country.</p>
-        <input id="place" type="text" maxlength="140" autocomplete="off" aria-describedby="placeHint">
+        <h2 tabindex="-1"><label for="place">Where did you see most of your patients with mania early in your career?</label></h2>
+        <p id="placeHint">Think of your first five years. A hospital, city, region or country is fine.</p>
+        <input id="place" type="text" maxlength="140" autocomplete="off" aria-describedby="placeHint practiceError" required>
       </div>
       <div class="practice-item" hidden>
         <h2 tabindex="-1" id="settingQuestion">What was your main clinical setting then?</h2>
         <div class="tile-grid" id="settings" role="group" aria-labelledby="settingQuestion">
-          <button>Inpatient</button><button>Outpatient</button><button>Both</button>
+          <button data-value="Inpatient">Inpatient</button><button data-value="Outpatient">Outpatient</button><button data-value="Both">Both</button>
         </div>
         <input id="setting" type="hidden">
       </div>
-      <div class="actions"><button class="primary" id="practiceNext" data-next>Skip</button></div>
+      <p class="error" id="practiceError" role="alert"></p>
+      <div class="actions"><button class="primary" id="practiceNext" data-next>Continue</button></div>
     </div>
   </section>
   <section data-scene="prompts" class="scene prompts" hidden>
@@ -676,7 +738,7 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
       <button data-choice="audio"><span class="ring"><svg class="i" aria-hidden="true"><use href="#mic"/></svg></span>Record audio</button>
       <button data-choice="video"><span class="ring"><svg class="i" aria-hidden="true"><use href="#camera"/></svg></span>Record video</button>
     </div>
-    <a class="quiet choice-email" href="mailto:whithereuphoricmania@gmail.com?subject=Has%20Mania%20Changed%3F">Or reply by email</a>
+    <a class="quiet choice-email" id="choiceEmail" href="mailto:whithereuphoricmania@gmail.com?subject=Has%20Mania%20Changed%3F">Or contribute by email</a>
         </div>
       </div>
     </div>
@@ -691,10 +753,11 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
       </div>
       <div id="recording" hidden>
         <div id="ready">
+          <p id="supportedFormats" class="note"></p>
           <p id="deviceHelp"></p>
           <div class="row">
             <button class="primary" id="start" aria-describedby="deviceHelp"><span class="dot"></span>Start recording</button>
-            <button class="secondary" id="pick" aria-describedby="deviceHelp">Choose a file</button>
+            <button class="secondary" id="pick" aria-describedby="supportedFormats">Choose a file</button>
             <input type="file" id="mediaFile" hidden>
           </div>
         </div>
@@ -745,6 +808,7 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
       <div class="reviewblock">
         <div class="summary-line"><h3>Sharing</h3><button class="linklike" data-edit="2" aria-label="Change sharing choice">Change</button></div>
         <p id="summaryPermission"></p>
+        <p id="unnamedNote" class="note" hidden></p>
         <p id="summaryScope" class="note" hidden></p>
       </div>
       <div class="contacts">
@@ -758,7 +822,13 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
           <input type="text" id="website" autocomplete="off" tabindex="-1" aria-hidden="true" hidden>
         </div>
       </div>
-      <p class="note">When you send, your reply goes to the project’s private Google Drive. Peter Grace gets an email notification.</p>
+      <p class="note">Your reply goes to the project's private Google Drive. The site also tries to notify Peter Grace by email.</p>
+      <section id="otherDrafts" aria-labelledby="draftWarning" hidden>
+        <p id="draftWarning"></p>
+        <div id="reviewDrafts"></div>
+        <p id="draftStatus" class="note" role="status"></p>
+        <label><input type="checkbox" id="discardDrafts" autocomplete="off">Discard my other drafts on this page once this response is sent.</label>
+      </section>
       <div class="journey"><button id="submit" class="primary">Send response</button></div>
     </div>
     <p role="status" aria-atomic="true" id="sendNotice"></p>
@@ -777,6 +847,7 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
     <p id="thanksNote"></p>
     <p>To correct or withdraw your reply, <a href="mailto:whithereuphoricmania@gmail.com">contact Peter</a>.</p>
     <p class="note" id="reference"></p>
+      <p class="note"><a href="/archive.html">View the collection</a></p>
     <button class="primary" id="restart">Return to the beginning</button>
   </section>
 </main>
@@ -788,6 +859,14 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
         <li>Have you seen more <strong>‘dark’ hypomania</strong>, with increased energy alongside irritability or dysphoria?</li>
       </ol></div>
 <noscript>Please turn on JavaScript or email <a href="mailto:whithereuphoricmania@gmail.com">whithereuphoricmania@gmail.com</a>.</noscript>
+<dialog id="clipDigest" aria-labelledby="digestHeading">
+  <h2 id="digestHeading">The interview in brief</h2>
+  <p><strong>David Dunner</strong> remembers seeing people with mania whose grand plans seemed boundless. He recalls seeing that presentation less often in later years. Irritability, paranoia and mixtures of manic and depressive symptoms stood out more to him.</p>
+  <p><strong>Joseph Goldberg</strong> remembers a patient who wanted to connect computers around the world to solve the Y2K problem. What struck him was the man’s elation and complete confidence in his plan. Goldberg says he, too, sees fewer patients like that now.</p>
+  <p>How does that compare with what you remember?</p>
+  <p class="note">A summary of their conversation from 24:12 to 26:20. The video requests English captions where available.</p>
+  <div class="row"><button type="button" class="secondary closeInfo">Back to interview</button><button type="button" class="primary" id="fromDigest">Continue to your response</button></div>
+</dialog>
 <dialog id="info" aria-labelledby="infoTitle">
   <div class="dialog-top"><h2 id="infoTitle">About the project</h2><button class="close" aria-label="Close project information"><svg class="i" aria-hidden="true"><use href="#close"/></svg></button></div>
   <div class="inside prose">
@@ -802,7 +881,7 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
     <p>Either publication choice lets me share your writing, audio or video under the project’s Creative Commons licence. You decide whether your name appears alongside it.</p>
     <p>If you’d prefer to write privately, <a href="mailto:whithereuphoricmania@gmail.com?subject=Has%20Mania%20Changed%3F%20%E2%80%94%20Private%20correspondence">email me directly</a>.</p>
     <p>Your email address is for correspondence only. Please leave out anything that could identify a patient.</p>
-    <p>Your draft stays on this device until you select Send response. The project then saves your reply, any recording and your choices in a private Google Drive folder and notifies me by email. If you email me directly, I’ll keep your reply private unless you explicitly authorise publication.</p>
+    <p>When you select Send response, the project saves your reply, any recording and your choices in a private Google Drive folder and tries to notify me by email. The contribution email link opens a draft with your sharing choice and early practice details. Other direct correspondence stays private unless you explicitly authorise publication.</p>
     <p>To change your wishes, correct your account or withdraw it, email <a href="mailto:whithereuphoricmania@gmail.com">whithereuphoricmania@gmail.com</a>. I can remove material from the project, though I can’t retrieve copies other people have made.</p>
     <button class="secondary closeInfo">Close</button>
   </div>
@@ -854,6 +933,28 @@ let nowRecording = false, sending = false, started = 0, elapsed = 0;
 let recordingDeadline, stopReason = "", screenLock = null, wakeRequest = null;
 const hasRecorder = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 const contentType = file => (file.type || "").split(";")[0].toLowerCase();
+// Match the private receiver's allowlist and validate the first bytes before review.
+const uploads = {
+  audio:{mp3:["audio/mpeg","audio/mp3"],m4a:["audio/mp4","audio/x-m4a","audio/m4a"],wav:["audio/wav","audio/x-wav","audio/wave"],ogg:["audio/ogg"],webm:["audio/webm"]},
+  video:{mp4:["video/mp4","video/x-m4v"],mov:["video/quicktime"],webm:["video/webm"],ogv:["video/ogg"]}
+};
+function formatList(type){return Object.keys(uploads[type]).join(", ").toUpperCase();}
+function uploadType(file,type){
+  const formats=uploads[type],mime=contentType(file);
+  if(Object.values(formats).flat().includes(mime))return mime;
+  const ext=file.name?.split(".").pop().toLowerCase();
+  if((!mime||mime==="application/octet-stream")&&Object.prototype.hasOwnProperty.call(formats,ext))return formats[ext][0];
+  return "";
+}
+function recognisedHeader(bytes,type,mime){
+  const ext=Object.keys(uploads[type]).find(k=>uploads[type][k].includes(mime));
+  const at=(n,s)=>[...s].every((c,i)=>bytes[n+i]===c.charCodeAt(0));
+  if(ext==="webm")return at(0,"\x1a\x45\xdf\xa3");
+  if(ext==="mp3")return at(0,"ID3")||(bytes[0]===255&&(bytes[1]&224)===224);
+  if(ext==="wav")return at(0,"RIFF")&&at(8,"WAVE");
+  if(ext==="ogg"||ext==="ogv")return at(0,"OggS");
+  return at(4,"ftyp")||(ext==="mov"&&at(4,"moov"));
+}
 function releasePreview() {
   for (const id of ["movie","sound"]) {
     const p = byId(id);
@@ -875,9 +976,10 @@ function render() {
   say("error"); say("notice");
   if (!writing) {
     const device = kind === "audio" ? "microphone" : "camera and microphone";
-    say("deviceHelp", hasRecorder ? "Record up to " + recordingMinutes[kind] + " minutes. Allow access to your " + device + " and keep this page open. File limit 250 MB." :
-      "Recording isn't available in this browser. Choose an existing " + kind + " file up to 250 MB.");
-    byId("mediaFile").accept = kind + "/*";
+    say("deviceHelp", hasRecorder ? "Record up to " + recordingMinutes[kind] + " minutes. Allow access to your " + device + " and keep this page open." :
+      "Recording isn't available in this browser. Choose an existing " + kind + " file.");
+    say("supportedFormats","File limit 250 MB. Accepted formats include " + formatList(kind) + ".");
+    byId("mediaFile").accept = Object.entries(uploads[kind]).flatMap(([ext,types])=>["."+ext,...types]).join(",");
     byId("mediaFile").value = "";
     if (file) {
       const id = kind === "audio" ? "sound" : "movie";
@@ -896,18 +998,33 @@ on("discard",()=>{
   byId(hasRecorder ? "start" : "pick").focus();
 });
 on("pick",()=>byId("mediaFile").click());
-byId("mediaFile").addEventListener("change",e=>{
+byId("mediaFile").addEventListener("change",async e=>{
   const file = e.target.files[0];
-  if (!file) return;
+  if (!file || busy || nowRecording || position!==5 || kind==="text") return;
   e.target.value = "";
   if (file.size > mediaLimit) {
     say("error","This file is over 250 MB. Choose a smaller file or shorten the recording on your device and try again.");
     return;
   }
-  if (!file.size || !file.type.startsWith(kind+"/")) {
-    say("error","Please choose a non-empty " + kind + " file."); return;
+  const mime=uploadType(file,kind);
+  const help="Choose "+(kind==="audio"?"an audio":"a video")+" recording in one of these formats. "+formatList(kind)+".";
+  if(file.size<12){say("error","That recording is empty or incomplete. Choose another file.");return;}
+  if(!mime){say("error",help);return;}
+  const token=++opening;
+  busy=true;
+  byId("start").disabled=byId("pick").disabled=true;
+  try{
+    const bytes=new Uint8Array(await file.slice(0,12).arrayBuffer());
+    if(token!==opening)return;
+    if(!recognisedHeader(bytes,kind,mime)){say("error","That file does not match its format. "+help);return;}
+    files[kind] = mime===contentType(file)?file:new File([file],file.name,{type:mime,lastModified:file.lastModified});
+    delete receipts[kind];render();
+    byId(kind==="audio"?"sound":"movie").focus();
+  }catch{
+    if(token===opening)say("error","This file could not be read. Choose a different recording or record here.");
+  }finally{
+    if(token===opening){busy=false;byId("start").disabled=byId("pick").disabled=false;}
   }
-  files[kind] = file; delete receipts[kind]; render();
 });
 for(const id of ["sound","movie"]) byId(id).addEventListener("error",()=>{
   if (playingURL && files[kind] && !byId(id).hidden) say("error","This browser cannot play the file. You can still save it or choose a different recording.");
@@ -1104,17 +1221,19 @@ window.addEventListener("beforeunload", e=>{
   if (nowRecording || sending || files.audio || files.video || byId("words").value.trim()) { e.preventDefault(); e.returnValue=""; }
 });
 window.addEventListener("pagehide",()=>{opening++;stopRecording("interrupted");releaseDevices();});
-on("save",()=>{
-  if (!files[kind]) return;
+function saveDraft(type){
+  const file=type==="text"?new File([byId("words").value],"Recollection.txt",{type:"text/plain;charset=utf-8"}):files[type];
+  if(!file)return;
   const a=document.createElement("a");
-  a.href = URL.createObjectURL(files[kind]);
-  a.download = files[kind].name;
+  a.href = URL.createObjectURL(file);
+  a.download = file.name;
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-  say("notice","Look for "+a.download+" in your downloads.");
-});
+  say(position===6?"draftStatus":"notice","Look for "+a.download+" in your downloads.");
+}
+on("save",()=>saveDraft(kind));
 function readFile(file) {
   return new Promise((resolve,reject)=>{
     const r = new FileReader();
@@ -1128,7 +1247,6 @@ let position = 0, editing = false, session = Date.now(), finalPlayer;
 const picked = () => document.querySelector("input[name=permission]:checked");
 const permission = () => picked()?.value;
 const label = () => picked().parentElement.querySelector("b").textContent;
-const permText = () => picked().parentElement.querySelector("small").textContent;
 const details = () => [input("year"),input("place"),input("setting")].filter(Boolean).join(" · ");
 const dirty = () => { for (const type in receipts) delete receipts[type]; };
 function updateSharing(){
@@ -1139,7 +1257,13 @@ document.querySelectorAll('input[name="permission"]').forEach(field=>{
 });
 
 on("moreInfo",()=>info());
-const clipSource="https://www.youtube-nocookie.com/embed/YMgJVgCWy_4?start=1452&end=1580&controls=0&disablekb=1&fs=0&rel=0&playsinline=1&enablejsapi=1";
+on("readClip",()=>{
+  if(running)tellClip("pauseVideo");
+  byId("clipDigest").showModal();
+  byId("clipDigest").scrollTop=0;
+});
+on("fromDigest",()=>{byId("clipDigest").close();draw(2);});
+const clipSource="https://www.youtube-nocookie.com/embed/YMgJVgCWy_4?start=1452&end=1580&cc_load_policy=1&cc_lang_pref=en&controls=0&disablekb=1&fs=0&rel=0&playsinline=1&enablejsapi=1";
 const clipOrigin=new URL(clipSource).origin;
 const clipURL=new URL(clipSource);
 const clipStart=Number(clipURL.searchParams.get("start"))||1452;
@@ -1255,6 +1379,8 @@ function afterClip(failed=false){
   if(!reduced.matches&&group.animate)group.animate([{opacity:.1,transform:"translateY(16px)"},{opacity:1,transform:"none"}],{duration:850,easing:"ease-out"});
   if(hadFocus)byId("continueFilm").focus({preventScroll:true});
   if(!document.fullscreenElement)window.scrollTo(0,0);
+  if(byId("continueFilm").getBoundingClientRect?.().bottom>window.innerHeight)
+    byId("continueFilm").scrollIntoView({block:"center",behavior:reduced.matches?"instant":"smooth"});
 }
 function film(replay=false){
   clearClip();resetFilm();
@@ -1299,6 +1425,26 @@ on("replayClip",()=>{watched=false;film(true);currentClip.focus();});
 function delivery(){
   show("finish",kind==="text" || Boolean(files[kind]));
 }
+function otherDrafts(){
+  return ["text","audio","video"].filter(t=>t!==kind&&(t==="text"?input("words"):files[t]));
+}
+function reviewOtherDrafts(){
+  const drafts=otherDrafts(),controls=byId("reviewDrafts");
+  controls.replaceChildren();say("draftStatus");
+  byId("discardDrafts").checked=false;
+  show("otherDrafts",drafts.length>0);
+  if(!drafts.length)return;
+  const labels={text:"written response",audio:"audio recording",video:"video recording"};
+  say("draftWarning","Only your "+labels[kind]+" will be sent. You also have "+drafts.map(t=>(t==="audio"?"an ":"a ")+labels[t]).join(" and ")+". Save or review "+(drafts.length===1?"it":"them")+" before sending.");
+  for(const type of drafts){
+    const review=document.createElement("button"),save=document.createElement("button");
+    review.type=save.type="button";
+    review.textContent="Review "+type;save.textContent="Save "+type;
+    review.onclick=()=>{if(!sending){kind=type;draw(5,"replace");}};
+    save.onclick=()=>saveDraft(type);
+    controls.append(review,save);
+  }
+}
 function review(){
   const file=files[kind];
   show("summaryText",!file);
@@ -1312,6 +1458,9 @@ function review(){
   }
   say("summaryPractice",details() || "No details added.");
   say("summaryPermission",label());
+  show("unnamedNote",permission()==="unnamed"&&kind!=="text");
+  say("unnamedNote",kind==="video"?"People may still recognise your face or voice.":"People may still recognise your voice.");
+  reviewOtherDrafts();
   const includePractice=!!details();
   show("summaryScope",includePractice);
   say("summaryScope",includePractice?"Your early practice details may appear with your response.":"");
@@ -1325,6 +1474,18 @@ const panel=Array.from(document.querySelectorAll(".practice-item"));
 const fields=["year","place","setting"];
 let part=0,count=0,revealing=false,ticker=0,due=0,remaining=0;
 const stage=scenes[4],answers=byId("answers");
+function fitChoices(){
+  if(position!==4)return;
+  const list=byId("cueList"),previous=list.scrollTop;
+  stage.classList.remove("compact");
+  const panel=stage.querySelector(".tableau");
+  const height=window.innerHeight||document.documentElement.clientHeight;
+  stage.classList.toggle("compact",panel.offsetHeight+parseFloat(getComputedStyle(stage).paddingTop)>height-4);
+  if(list.scrollHeight>list.clientHeight+1){
+    list.tabIndex=0;list.scrollTop=previous;
+  }else list.removeAttribute("tabindex");
+}
+window.addEventListener("resize",fitChoices);
 const titles=Array.from(prompts.children,p=>p.cloneNode(true));
 byId("cueList").replaceChildren(...titles);
 function stopReveal(){
@@ -1344,6 +1505,8 @@ function showChoices(skip=false){
   answers.inert=false;
   show("skipCue",false);
   show("progress");
+  fitChoices();
+  if(stage.classList.contains("compact"))byId("cueList").scrollTop=skip?0:byId("cueList").scrollHeight;
   if(!skip&&!reduced.matches&&answers.animate){
     const arrival=answers.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:1050,easing:"ease-out"});
     answers.style.pointerEvents="none";
@@ -1363,6 +1526,9 @@ function revealOne(){
   if(count===titles.length){showChoices();return;}
   const line=titles[count++];
   line.style.visibility="visible";
+  const list=byId("cueList");
+  if(stage.classList.contains("compact")&&line.getBoundingClientRect().bottom>list.getBoundingClientRect().bottom-4)
+    list.scrollBy({top:line.getBoundingClientRect().bottom-list.getBoundingClientRect().bottom+8,behavior:reduced.matches?"instant":"smooth"});
   if(line.animate)line.animate([
     {opacity:0,transform:"scale(.968)",filter:"blur(8px) brightness(.65)"},
     {opacity:1,transform:"scale(1)",filter:"blur(0px) brightness(1)"}
@@ -1371,12 +1537,13 @@ function revealOne(){
 }
 function beginSequence(all){
   count=0;
+  byId("cueList").scrollTop=0;
   if(all||reduced.matches){showChoices(true);return;}
   revealing=true;
   stage.classList.add("revealing");
   for(const line of titles)line.style.visibility="hidden";
   answers.style.visibility="hidden";answers.inert=true;
-  show("skipCue");revealOne();
+  show("skipCue");fitChoices();revealOne();
 }
 function revealAll(e){
   if(position!==4||!revealing)return;
@@ -1443,7 +1610,7 @@ function revealFilm(instant=false){
     {clipPath:"inset(27% 0)",opacity:.85,filter:"brightness(.50) saturate(.6)",transform:"scale(1.02)",offset:.43},
     {clipPath:"inset(0% 0)",opacity:1,filter:"brightness(1) saturate(1)",transform:"scale(1)"}
   ],1470,1030,"cubic-bezier(.45,0,.16,1)");
-  for(const [selector,delay] of [[".opening .eyebrow",1280],[".opening h1",1340],[".invitation",1460],[".film-next",1580],["#access",1660]]){
+  for(const [selector,delay] of [[".opening .eyebrow",1280],[".opening h1",1340],[".invitation",1460],[".film-next",1580],["#access",1660],["#readClip",1660]]){
     playShot(filmScene.querySelector(selector),[
       {opacity:0,filter:"blur(4px)",transform:"translateY(16px)"},
       {opacity:1,filter:"blur(0)",transform:"translateY(0)"}
@@ -1479,13 +1646,34 @@ window.addEventListener("resize",()=>{
 });
 reduced.addEventListener?.("change",()=>{if(reduced.matches&&inIntro)revealFilm(true);});
 
+function practiceIssue(i){
+  const value=input(fields[i]);
+  if(i===0){
+    if(!/^(?:19|20)\d(?:\d|0s)$/i.test(value)||Number(value.slice(0,4))>new Date().getFullYear())
+      return "Choose a decade or enter a four-digit year up to "+new Date().getFullYear()+".";
+  }else if(i===1){
+    if(!value||/^unspecified$/i.test(value)||/[\u0000-\u001f\u007f]/.test(value))
+      return "Please enter a hospital, city, region or country.";
+  }else if(!["Inpatient","Outpatient","Both"].includes(value))return "Choose Inpatient, Outpatient or Both.";
+  return "";
+}
+function firstMissingPractice(){return fields.findIndex((field,i)=>practiceIssue(i));}
+function requestPractice(){
+  const target=part===2?byId("settings").querySelector("button"):byId(fields[part]);
+  target.setAttribute("aria-invalid","true");
+  say("practiceError",practiceIssue(part));target.focus();
+}
 function updatePractice(){
   const value=input(fields[part]);
-  say("practiceNext",part===2||!value?"Skip":"Continue");
+  say("practiceError");
+  byId(fields[part]).removeAttribute("aria-invalid");
+  show("practiceNext",part!==2||!!value);
+  say("practiceNext",part===2&&editing?"Return to review":"Continue");
   for(const b of panel[part].querySelectorAll("button")){
-    const selected=value===b.textContent;
+    const selected=value===b.dataset.value;
+    b.removeAttribute("aria-invalid");
     b.classList.toggle("selected",selected);
-    if(part===2)b.setAttribute("aria-pressed",String(selected));
+    b.setAttribute("aria-pressed",String(selected));
   }
 }
 for(const [i,p] of panel.entries()){
@@ -1493,11 +1681,16 @@ for(const [i,p] of panel.entries()){
   field.addEventListener("input",updatePractice);
   field.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();advance();}});
   for(const b of p.querySelectorAll("button"))b.onclick=()=>{
-    field.value=b.textContent;dirty();advance();
+    field.value=b.dataset.value;dirty();advance();
   };
 }
 function draw(n,historyMode="push",sub=0,showAll=false){
   if(sending || nowRecording)return;
+  if(n>=3&&n<=6){
+    const missing=firstMissingPractice();
+    if(!permission())n=2;
+    else if(missing>=0&&(n>3||sub>missing)){n=3;sub=missing;}
+  }
   if(n===6 && (!permission() || (kind==="text" ? !input("words") : !files[kind]))) n=permission()?5:2;
   if(position===1){endIntro();clearClip();}
   if(position===4)stopReveal();
@@ -1517,7 +1710,7 @@ function draw(n,historyMode="push",sub=0,showAll=false){
   if(n===1)beginFilm(showAll==="intro");
   if(n===2){updateSharing();say("permError");say("choosePerm",editing?"Return to review":"Continue");}
   if(n===3){panel.forEach((p,i)=>p.hidden=i!==part);updatePractice();}
-  if(n===4)beginSequence(showAll);
+  if(n===4){prepareEmail();beginSequence(showAll);}
   if(n===5)render();
   if(n===6)review();
   if(historyMode!=="none")history[historyMode+"State"]({session,step:n,part,editing},"",location.pathname+location.search);
@@ -1557,10 +1750,9 @@ function advance(event){
     say("permError","Choose one option to continue.");
     byId("permissionList").querySelector("input").focus();return;
   }
-  if(position===3&&part<2){draw(3,editing?"replace":"push",part+1);return;}
-  if(position===3&&part===2&&event?.currentTarget===byId("practiceNext")){
-    byId("setting").value="";
-    dirty();
+  if(position===3){
+    if(practiceIssue(part)){requestPractice();return;}
+    if(part<2){draw(3,editing?"replace":"push",part+1);return;}
   }
   if(position===5){
     if(kind==="text"&&!input("words")){
@@ -1579,7 +1771,9 @@ document.querySelectorAll("[data-edit]").forEach(btn=>btn.onclick=()=>{
 });
 document.querySelectorAll("[data-choice]").forEach(btn=>btn.onclick=()=>{if(position!==4||revealing)return;kind=btn.dataset.choice;draw(5);});
 document.querySelectorAll("main input, main textarea").forEach(field=>field.addEventListener("input",()=>{
-  dirty();say("error");say("permError");say("sendError");
+  if(field.id!=="discardDrafts")dirty();
+  if(field.id==="address")field.setCustomValidity("");
+  say("error");say("permError");say("sendError");
 }));
 on("restart",()=>{session=Date.now();draw(1,"replace",0,"intro");});
 if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){
@@ -1597,13 +1791,14 @@ if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){
 function submissionText(){
   const named = permission()==="named";
   if(!named && permission()!=="unnamed")throw Error("Choose how to publish your response.");
+  // The owner reads a versioned receipt. A translated page must not change these terms.
   const lines=[
     "Has Mania Changed? | contributor review, version 6",
     "Submitted at "+new Date().toISOString(),
     "Format: "+kind,
-    "Sharing choice: "+label(),
-    permText(),
-    byId("sharingIntro").textContent,
+    "Sharing choice: "+sharingLabel(named),
+    named?"I wish to share my recollections with humanity under my own name.":"I wish to share my recollections with humanity without being named.",
+    "This archive is being created for all humanity. Published contributions are freely available to everyone, everywhere, to view and share under the project's Creative Commons licence.",
     "Public licence for my published contribution: CC BY-NC-ND 4.0",
     "Sharing terms: https://whithereuphoricmania.github.io/licensing.html (version 6)",
     named ? "Publish under: "+input("creditName") : "No public attribution.",
@@ -1617,6 +1812,20 @@ function submissionText(){
     kind==="text"?input("words"):"See separate "+kind+" recording."
   ];
   return lines.join("\n");
+}
+function sharingLabel(named){return named?"Publish with my name":"Publish without my name";}
+function prepareEmail(){
+  const named=permission()==="named";
+  const lines=[
+    "Dear Peter,","",
+    "You may publish my contribution under the project's Creative Commons licence (CC BY-NC-ND 4.0).",
+    "https://whithereuphoricmania.github.io/licensing.html",
+    sharingLabel(named)+(named?" — "+(input("creditName")||"[add your name]"):"."),"",
+    "Early practice details for publication",
+    "Year or decade: "+input("year"),"Place: "+input("place"),"Setting: "+input("setting"),"",
+    "My recollection",""
+  ];
+  byId("choiceEmail").href=contact+"&body="+encodeURIComponent(lines.join("\r\n"));
 }
 function alternative(){
   const message=kind==="text" ? "Copy your response details below and paste them into an email to Peter." :
@@ -1646,6 +1855,8 @@ function complete(id){
     else field.value="";
   }
   updateSharing();
+  byId("choiceEmail").href=contact;
+  byId("reviewDrafts").replaceChildren();say("draftStatus");say("draftWarning");
   for(const name of ["summaryPractice","summaryPermission","summaryScope","summaryText","fileLabel"])say(name);
   files.audio=files.video=null;dirty();kind="text";
 }
@@ -1727,9 +1938,21 @@ on("submit",async()=>{
     say("sendError","Please add the name you want published or change your sharing choice.");
     byId("creditName").focus();return;
   }
-  if(!byId("address").reportValidity())return;
+  const missing=firstMissingPractice();
+  if(missing>=0){editing=true;draw(3,"replace",missing);requestPractice();return;}
+  const address=byId("address");
+  address.setCustomValidity(/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(input("address"))?"":"Enter a complete email address, such as name@example.org.");
+  if(!address.reportValidity())return;
+  if(otherDrafts().length&&!byId("discardDrafts").checked){
+    say("draftStatus","Save or review your other drafts, then tick the box to send this response.");
+    byId("discardDrafts").focus();return;
+  }
   const file=files[kind];
   const previous=receipts[kind];
+  if(file&&(file.size<12||!uploadType(file,kind))){
+    say("sendError","This recording cannot be sent in this format. Save a copy and choose a "+kind+" file in one of these formats. "+formatList(kind)+".");
+    alternative();byId("sendError").scrollIntoView({block:"center"});return;
+  }
   const message=previous?.begin.message || submissionText();
   if ((file && file.size>mediaLimit) || message.length>40000) {
     say("sendError","This response is too large to send through the website.");
