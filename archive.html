@@ -81,7 +81,7 @@ article header{border-bottom:1px solid var(--rule);padding-bottom:1.75rem}
 #player{margin-top:1.8rem;text-align:center}
 #player a{font-size:1.12rem;padding:.75rem 0}
 iframe{display:block;border:0;width:100%;aspect-ratio:16/9;min-height:220px;background:#070707}
-.audio iframe{aspect-ratio:auto;height:15rem}
+.drive-audio iframe{aspect-ratio:auto;height:15rem}
 article footer{border-top:1px solid var(--rule);margin-top:2rem;padding-top:1.3rem}
 article footer .back{margin-bottom:0}
 @media(max-width:43rem){
@@ -181,7 +181,7 @@ function entry(raw){
   const resourceKey=media && /^[a-zA-Z0-9_-]+$/.test(value(raw.resourceKey))?value(raw.resourceKey):"";
   let youtube="";
   if(Object.prototype.hasOwnProperty.call(raw,"youtube")){
-    if(!full||raw.format!=="video"||raw.media||raw.resourceKey||text||
+    if(!full||!["audio","video"].includes(raw.format)||raw.media||raw.resourceKey||text||
       typeof raw.youtube!=="string"||!/^[A-Za-z0-9_-]{11}$/.test(raw.youtube))return;
     youtube=raw.youtube;
   }
@@ -262,7 +262,7 @@ function detail(item){
   const youtube=item.youtube;
   player.hidden=!item.media&&!youtube;
   if(player.hidden){player.replaceChildren();return;}
-  player.className=item.format;
+  player.className=item.format==="audio"&&!youtube?"drive-audio":item.format;
   const url="https://drive.google.com/file/d/"+item.media;
   const query=item.resourceKey?"?resourcekey="+encodeURIComponent(item.resourceKey):"";
   const preview=youtube?"https://www.youtube-nocookie.com/embed/"+youtube+"?playsinline=1":url+"/preview"+query;
@@ -281,7 +281,7 @@ function detail(item){
   frame.title=item.unnamed?item.label+" recording, name withheld":item.label+" recording by "+item.name;
   const link=player.querySelector("a");
   link.href=youtube?"https://www.youtube.com/watch?v="+youtube:url+"/view"+query;
-  link.textContent=youtube?"Watch on YouTube":(item.format==="video"?"Watch":"Listen")+" on Google Drive";
+  link.textContent=item.action+(youtube?" on YouTube":" on Google Drive");
 }
 function route(focus){
   if(!ready)return;
