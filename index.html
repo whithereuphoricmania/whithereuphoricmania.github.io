@@ -648,11 +648,11 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
         <input id="place" type="text" maxlength="140" autocomplete="off" aria-describedby="placeHint">
       </div>
       <div class="practice-item" hidden>
-        <h2 tabindex="-1"><label for="setting">What was your main clinical setting then?</label></h2>
-        <div class="tile-grid" id="settings" role="group" aria-label="Pick a setting">
+        <h2 tabindex="-1" id="settingQuestion">What was your main clinical setting then?</h2>
+        <div class="tile-grid" id="settings" role="group" aria-labelledby="settingQuestion">
           <button>Inpatient</button><button>Outpatient</button><button>Both</button>
         </div>
-        <input id="setting" type="text" autocomplete="off" maxlength="140" placeholder="Or describe another setting">
+        <input id="setting" type="hidden">
       </div>
       <div class="actions"><button class="primary" id="practiceNext" data-next>Skip</button></div>
     </div>
@@ -1396,8 +1396,12 @@ reduced.addEventListener?.("change",()=>{if(reduced.matches&&inIntro)revealFilm(
 
 function updatePractice(){
   const value=input(fields[part]);
-  say("practiceNext",editing&&part===2?"Return to review":value?"Continue":"Skip");
-  for(const b of panel[part].querySelectorAll("button"))b.classList.toggle("selected",value===b.textContent);
+  say("practiceNext",part===2||!value?"Skip":"Continue");
+  for(const b of panel[part].querySelectorAll("button")){
+    const selected=value===b.textContent;
+    b.classList.toggle("selected",selected);
+    if(part===2)b.setAttribute("aria-pressed",String(selected));
+  }
 }
 for(const [i,p] of panel.entries()){
   const field=byId(fields[i]);
@@ -1462,13 +1466,17 @@ window.addEventListener("popstate",event=>{
   editing=!!state.editing;
   draw(!permission()&&state.step>2&&state.step<7?2:state.step,"none",state.part||0,state.step===4);
 });
-function advance(){
+function advance(event){
   if(sending||busy||nowRecording)return;
   if(position===2&&!permission()){
     say("permError","Choose one option to continue.");
     byId("permissionList").querySelector("input").focus();return;
   }
   if(position===3&&part<2){draw(3,editing?"replace":"push",part+1);return;}
+  if(position===3&&part===2&&event?.currentTarget===byId("practiceNext")){
+    byId("setting").value="";
+    dirty();
+  }
   if(position===5){
     if(kind==="text"&&!input("words")){
       say("error","Please write a response first, or go back to choose audio or video.");
