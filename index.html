@@ -80,6 +80,8 @@ input[type=text],input[type=email]{background:#0d0c0bbf;color:var(--ink);width:1
 ::placeholder{opacity:1;color:#b9b3ae}
 .practice input{max-width:26rem;text-align:center}
 .practice #year{max-width:17rem}
+#placeHint{margin:-.55rem auto .85rem;color:var(--muted);font-size:1.2rem;text-wrap:balance}
+.practice #place{max-width:32rem}
 .practice .actions{margin-top:2rem}
 #practiceNext{min-width:10rem}
 .practice .note{margin-top:.95rem}
@@ -642,7 +644,8 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
       </div>
       <div class="practice-item" hidden>
         <h2 tabindex="-1"><label for="place">Where did you see most of those patients in your first five years?</label></h2>
-        <input id="place" type="text" maxlength="140" autocomplete="off" placeholder="City or region, and country">
+        <p id="placeHint">You can name a hospital, city, region or country.</p>
+        <input id="place" type="text" maxlength="140" autocomplete="off" aria-describedby="placeHint">
       </div>
       <div class="practice-item" hidden>
         <h2 tabindex="-1"><label for="setting">What was your main clinical setting then?</label></h2>
