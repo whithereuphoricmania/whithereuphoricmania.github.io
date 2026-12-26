@@ -616,11 +616,11 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
     <div class="copy">
       
       <h2 tabindex="-1" id="permtitle">What may we share?</h2>
-      <p>You can change your choice before you send.</p>
+      <p>One choice covers your whole contribution.</p>
       <fieldset id="permissionList" aria-labelledby="permtitle">
-        <label><input type="radio" value="named" name="permission"><span><b>Publish with my name</b><small>I give Peter Grace permission to publish my response in full or in excerpts, including any recording, under my name.</small></span></label>
-        <label><input type="radio" value="words" name="permission"><span><b>Quote my words without my name</b><small>Peter may publish written excerpts from my reply or its transcript. Keep my name and any recording private.</small></span></label>
-        <label><input type="radio" value="private" name="permission"><span><b>Keep my response private</b><small>For Peter’s use only. Do not publish or quote it.</small></span></label>
+        <label><input type="radio" value="named" name="permission"><span><b>Publish with my name</b><small>Peter Grace may publish all or part of my reply, including any recording and the year, place and setting of my early practice.</small></span></label>
+        <label><input type="radio" value="words" name="permission"><span><b>Quote me without my name</b><small>Peter may quote my words in writing, including from a transcript. Leave out my name, recording and early practice details.</small></span></label>
+        <label><input type="radio" value="private" name="permission"><span><b>Keep my response private</b><small>For Peter Grace only. Do not publish or quote my contribution.</small></span></label>
       </fieldset>
       <p class="note">For this site and the project’s Substack only. <button class="linklike" id="moreInfo">More about sharing</button></p>
       <p class="error" id="permError" role="alert"></p>
@@ -652,7 +652,6 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
         <input id="setting" type="text" autocomplete="off" maxlength="140" placeholder="Or describe another setting">
       </div>
       <div class="actions"><button class="primary" id="practiceNext" data-next>Skip</button></div>
-      <p class="note">These details stay private.</p>
     </div>
   </section>
   <section data-scene="prompts" class="scene prompts" hidden>
@@ -731,13 +730,12 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
         <div id="summaryMedia"></div>
       </div>
       <div class="reviewblock">
-        <div class="summary-line"><h3>Early practice <span class="note">(private)</span></h3><button data-edit="3" class="linklike">Edit details</button></div>
+        <div class="summary-line"><h3>Early practice</h3><button data-edit="3" class="linklike">Edit details</button></div>
         <p id="summaryPractice"></p>
       </div>
       <div class="reviewblock">
-        <div class="summary-line"><h3>Your sharing choice</h3><button class="linklike" data-edit="2">Change sharing</button></div>
+        <div class="summary-line"><h3>Sharing</h3><button class="linklike" data-edit="2" aria-label="Change sharing choice">Change</button></div>
         <p id="summaryPermission"></p>
-        <p class="note" id="warning"></p>
       </div>
       <div class="contacts">
         <div id="nameField">
@@ -745,13 +743,13 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
           <input type="text" maxlength="110" id="creditName" autocomplete="name">
         </div>
         <div>
-          <label for="address">Your email address <span class="note">(private)</span></label>
+          <label for="address">Your email address</label>
           <input id="address" type="email" required autocomplete="email" inputmode="email" maxlength="254">
           <input type="text" id="website" autocomplete="off" tabindex="-1" aria-hidden="true" hidden>
         </div>
       </div>
-      <p class="note">By sending, you confirm the sharing choice above. Google delivers your contribution to Peter Grace’s project inbox.</p>
-      <div class="journey"><button id="submit" class="primary">Confirm and send</button></div>
+      <p class="note">Google delivers your response to Peter Grace’s project inbox.</p>
+      <div class="journey"><button id="submit" class="primary">Send response</button></div>
     </div>
     <p role="status" id="sendNotice"></p>
     <p role="alert" class="error" id="sendError"></p>
@@ -786,9 +784,10 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
     <p>I’m Peter Grace. I’m collecting first-hand recollections from practising and retired psychiatrists about the ways mania presented at different points in their careers.</p>
     <p>David Dunner’s interview with Joseph Goldberg prompted this project. They recall patients with striking grandiosity and expansiveness. I’d love to hear what you saw in your own practice, including where your experience differed from theirs.</p>
     <h3 id="privacyTitle" tabindex="-1">What you can share</h3>
-    <p>You may let me publish your response with your name, let me quote your words without your name, or keep your entire reply private. You’ll review your choice before sending. You keep your copyright.</p>
+    <p>If you choose publication with your name, I may include your recording and the year, place and clinical setting you give for your early practice. You can skip any of these details.</p>
+    <p>If you prefer an unnamed quotation, I’ll use only written excerpts and leave out your name, recording and early practice details. If you choose a private reply, I won’t publish any part of it. You keep your copyright.</p>
     <p>Permission to publish covers the Has Mania Changed? website and the project’s Substack. For any other use, I’ll ask first. If you allow publication, others may copy what they see. Even a quotation without your name could be recognised.</p>
-    <p>Your email address and the separate details you enter about your early practice stay private. Please leave patient details and anything else you want kept private out of the response itself.</p>
+    <p>Your email address is for correspondence only. Please leave out anything that could identify a patient.</p>
     <p>Drafts stay on your device until you send. Google then delivers your response and your choices to the project inbox. If you email me directly, I’ll keep your reply private unless you explicitly authorise publication.</p>
     <p>To change your wishes, correct your account or withdraw it, email <a href="mailto:whithereuphoricmania@gmail.com">whithereuphoricmania@gmail.com</a>. I can remove material from the project, though I can’t retrieve copies other people have made.</p>
     <button class="secondary closeInfo">Close</button>
@@ -1053,9 +1052,6 @@ const permText = () => picked().parentElement.querySelector("small").textContent
 const scopeText = "Publication is limited to the Has Mania Changed? website and its Substack. Copyright stays with the contributor.";
 const details = () => [input("year"),input("place"),input("setting")].filter(Boolean).join(" · ");
 const dirty = () => { for (const type in receipts) delete receipts[type]; };
-const reviewPerm = ()=>permission()==="private" ? "Your response is for Peter alone. It will not be published." :
-  permission()==="words" ? "Peter may quote your words without naming you. Someone familiar with your story might recognise it." :
-  "Your response may appear under your name, including any submitted recording. Others may copy public material.";
 
 on("moreInfo",()=>info(true));
 const clipSource="https://www.youtube-nocookie.com/embed/YMgJVgCWy_4?start=1452&end=1580&controls=0&disablekb=1&fs=0&rel=0&playsinline=1&enablejsapi=1";
@@ -1230,8 +1226,7 @@ function review(){
     byId("summaryMedia").replaceChildren(finalPlayer);
   }
   say("summaryPractice",details() || "No details added.");
-  say("summaryPermission",permText());
-  say("warning",permission() === "private" ? "" : "For this website and the project’s Substack only. "+(permission()==="words" ? "Even without your name, your words may be recognisable." : "Others may copy public material."));
+  say("summaryPermission",label());
   show("nameField",permission()==="named");
   byId("creditName").required=permission()==="named";
   say("sendError");say("sendNotice");say("copyStatus");show("alternative",false);show("copyArea",false);
@@ -1505,15 +1500,15 @@ if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){
 
 function submissionText(){
   const lines=[
-    "Has Mania Changed? | contributor review, version 2",
-    "Confirmed by the contributor at "+new Date().toISOString(),
+    "Has Mania Changed? | contributor review, version 3",
+    "Submitted at "+new Date().toISOString(),
     "Format: "+kind,
     "Sharing choice: "+label(),
     permText(),
     scopeText,
     permission()==="named" ? "Publish under: "+input("creditName") : "No public attribution.",
     "",
-    "PRIVATE CONTEXT - do not publish",
+    permission()==="named" ? "EARLY PRACTICE - may be published with the named response" : "EARLY PRACTICE - do not publish",
     "First regular clinical contact with mania: "+(input("year")||"Unspecified"),
     "Main location in the first five years: "+(input("place")||"Unspecified"),
     "Clinical setting: "+(input("setting")||"Unspecified"),
@@ -1535,7 +1530,7 @@ on("copy",async()=>{
 });
 on("saveAgain",()=>byId("save").click());
 function complete(id){
-  say("thanksNote","Your reply was sent to Peter. "+reviewPerm());
+  say("thanksNote","Your reply was sent to Peter Grace.");
   say("reference","Your reference is "+id.slice(0,8)+".");
   byId("back").disabled=false;
   sending=false;
@@ -1545,7 +1540,7 @@ function complete(id){
     if(field.type==="radio")field.checked=false;
     else field.value="";
   }
-  for(const name of ["summaryPractice","summaryPermission","summaryText","fileLabel","warning"])say(name);
+  for(const name of ["summaryPractice","summaryPermission","summaryText","fileLabel"])say(name);
   files.audio=files.video=null;dirty();kind="text";
 }
 on("submit",async()=>{
@@ -1584,7 +1579,7 @@ on("submit",async()=>{
     alternative();
   } finally {
     clearTimeout(timeout);sending=false;byId("back").disabled=false;byId("finalCheck").inert=false;
-    say("sendNotice");say("submit","Confirm and send");
+    say("sendNotice");say("submit","Send response");
     if(byId("sendError").textContent)byId("sendError").scrollIntoView({block:"center"});
   }
 });
