@@ -422,6 +422,97 @@ body[data-view=film] #beam{display:none}
 }
 @media(max-width:600px){.large .film-next button{font-size:1.02rem}}
 @media(prefers-reduced-motion:reduce){.film.prologue #dunnerQuote{animation:none}}
+
+/* The quote and signature share the same camera movement. */
+#titleCard{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;max-width:100%;text-align:center}
+.film #dunnerQuote{width:max-content;max-width:100%;font-size:clamp(2.12rem,calc(min(3.7vw,6.38vh)*var(--zoom)),5rem);line-height:1.04;letter-spacing:-.035em}
+.film #dunnerQuote .clause{display:block}
+.film.prologue #dunnerQuote{font-size:min(8.73vw,19.4vh);line-height:1.04;letter-spacing:-.035em}
+.film .credit{display:flex;align-items:center;flex-direction:column;max-width:100%;margin:clamp(.8rem,2.05vh,1.4rem) 0 0}
+.film.prologue .credit{margin-top:clamp(1.5rem,6.3vh,5rem)}
+#speaker,#affiliation{display:block;max-width:100%;width:max-content}
+#speaker{position:relative;font-size:clamp(1.18rem,calc(1.5vw*var(--zoom)),1.6rem);font-weight:600;line-height:1.3;letter-spacing:.105em;text-transform:uppercase;color:#ffebca}
+#affiliation{margin-top:.2em;font-size:clamp(1.04rem,calc(1.26vw*var(--zoom)),1.29rem);line-height:1.28;text-wrap:balance;color:#d3ccc3}
+.film.prologue #speaker{font-size:clamp(1.32rem,min(2.2vw,4.75vh),2.85rem);letter-spacing:.105em;text-transform:uppercase}
+.film.prologue #affiliation{font-size:clamp(1.08rem,min(1.6vw,3.65vh),2.05rem);margin-top:.44em;letter-spacing:.018em;color:#e1d7ca}
+#speaker::before,#speaker::after{content:"";position:absolute;width:clamp(1.25rem,6.5vw,7rem);height:1px;background:linear-gradient(90deg,transparent,#c59355);top:51%;opacity:.85;right:calc(100% + 1.05em)}
+#speaker::after{transform:rotate(180deg);right:auto;left:calc(100% + 1.05em)}
+.film-grid{margin-top:clamp(1.45rem,4.6vh,4rem)}
+.film .caption{font-size:1.04rem}
+.film .caption span{color:#d7d1ca}
+body[data-view=film] #atmosphere{background:radial-gradient(ellipse at 105% 110%,#23160dbd,transparent 53%),#050404}
+body[data-view=film] #beam{display:block;inset:-30%;background:radial-gradient(ellipse 47% 38% at 22% 24%,#9a5b2859 0%,transparent 97%);transform:rotate(-18deg);opacity:.56}
+body[data-view=film] #atmosphere:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 39%,#0007 100%);pointer-events:none}
+body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bezier(.21,.53,.51,1) both}
+@keyframes projector{
+ from{opacity:.39;transform:translate3d(-8%,4%,0) rotate(-11deg)}
+ 61%{opacity:.82}
+ to{opacity:.56;transform:translate3d(0,0,0) rotate(-18deg)}
+}
+@media(min-width:841px) and (max-height:820px){
+ .scene.film:not(.prologue){padding-block:1.88rem .7rem}
+ .film-grid{margin-top:clamp(1.03rem,3.4vh,1.9rem);width:min(100%,171vh)}
+ .film .credit{margin-top:.68rem}
+}
+@media(max-width:840px){
+ .film #dunnerQuote{font-size:clamp(1.63rem,calc(5.65vw*var(--zoom)),2.63rem)}
+ .film .credit{margin-top:.67rem}
+ .film-grid{margin-top:1.23rem}
+ #speaker{font-size:1.16rem}
+ #affiliation{font-size:1.01rem}
+ .film .caption{font-size:1rem}
+}
+@media(max-aspect-ratio:4/5){
+ .film.prologue #dunnerQuote{font-size:min(15.75vw,12.1vh)}
+ .film #dunnerQuote .clause span{display:block;width:max-content;margin:auto}
+ .film.prologue #speaker{font-size:clamp(1.11rem,4.74vw,2.35rem)}
+ .film.prologue #affiliation{max-width:100%;font-size:clamp(1.02rem,4.05vw,1.78rem);letter-spacing:0}
+ .film.prologue .credit{margin-top:clamp(1.75rem,5.4vh,4rem)}
+}
+@media(max-width:560px){
+ .scene.film:not(.prologue){padding-block:3.24rem .3rem}
+ .film #dunnerQuote{font-size:1.81rem}
+ .film.prologue #dunnerQuote{font-size:min(15.5vw,12.1vh)}
+ .film .credit{margin-top:.53rem}
+ .film-grid{margin-top:.92rem;gap:.35rem}
+ .film .caption{justify-content:space-between;gap:.18rem}
+ .film .caption span{display:block}
+ .film .caption a:after{content:none}
+ .film .caption a{padding:.53rem 0}
+ .opening .invitation{font-size:1.06rem}
+ #speaker::after,#speaker::before{width:6vw}
+ .large #speaker::after,.large #speaker::before{display:none}
+}
+@media(max-width:560px) and (min-aspect-ratio:4/5){
+ .film.prologue #dunnerQuote{font-size:8.8vw}
+}
+@media(max-width:560px) and (max-height:750px){
+ .scene.film:not(.prologue){padding-top:3rem}
+ .film #dunnerQuote{font-size:1.45rem}
+ .film .credit{margin-top:.42rem}
+ #speaker{font-size:1.09rem}
+ #affiliation{font-size:1rem}
+ .film-grid{margin-top:.62rem;gap:.2rem}
+ .film .caption a{padding:.35rem 0}
+ .film .opening h1{margin-bottom:.18rem}
+ .film-next{margin-top:.65rem}
+ .film .screen{width:min(100%,20rem);justify-self:center}
+ .film .caption{font-size:.99rem}
+ .film #aboutBtn{min-height:44px;margin:0}
+}
+@media(max-width:365px){
+ .film.prologue #speaker{font-size:5vw}
+ .film .caption{justify-content:center}
+ .film .caption span{display:none}
+ #speaker::after,#speaker::before{display:none}
+}
+@media(max-height:430px){
+ .film.prologue .credit{margin-top:1.03rem}
+ .film.prologue #speaker{font-size:1.12rem}
+ .film.prologue #affiliation{font-size:1rem}
+ .film #dunnerQuote{font-size:1.46rem}
+}
+@media(prefers-reduced-motion:reduce){body[data-view=film] #beam{animation:none!important}}
 </style>
 </head>
 <body>
@@ -438,12 +529,17 @@ body[data-view=film] #beam{display:none}
 <main id="story">
   <div id="progress" hidden><button type="button" id="back" class="quiet">Back</button></div>
   <section data-scene="film" class="scene film prologue">
-    <blockquote id="dunnerQuote" tabindex="-1"><span class="clause"><span>“Mania has</span> <span>changed</span></span> <span class="clause"><span>so it’s more</span></span> <em class="clause"><span>irritable and</span> <span>paranoid.”</span></em></blockquote>
-    <p class="credit film-extra">Dr David Dunner <span>in conversation with Dr Joseph Goldberg</span></p>
+    <div id="titleCard">
+      <blockquote id="dunnerQuote" aria-describedby="speaker affiliation" tabindex="-1"><span class="clause"><span>“Mania has</span> <span>changed</span></span> <span class="clause"><span>so it’s more</span></span> <em class="clause"><span>irritable and</span> <span>paranoid.”</span></em></blockquote>
+      <p class="credit">
+        <span id="speaker">David L. Dunner, MD</span>
+        <span id="affiliation">Professor Emeritus, University of Washington</span>
+      </p>
+    </div>
     <div class="film-grid film-extra">
       <div class="screen">
         <div id="frame"></div>
-        <div class="caption"><span>24:12–26:20 &nbsp;·&nbsp; Psychiatric Times</span><a href="https://www.youtube.com/watch?v=YMgJVgCWy_4&amp;t=1452s" target="_blank" rel="noopener">Watch on YouTube</a></div>
+        <div class="caption"><span>With Dr Joseph Goldberg</span><a title="Psychiatric Times · 24:12–26:20" href="https://www.youtube.com/watch?v=YMgJVgCWy_4&amp;t=1452s" target="_blank" rel="noopener">Watch on YouTube</a></div>
       </div>
       <div class="opening">
         <p class="eyebrow">An oral history project</p>
@@ -985,8 +1081,8 @@ function revealOne(){
   const line=titles[count++];
   line.style.visibility="visible";
   if(line.animate)line.animate([
-    {opacity:0,transform:"translateY(12px) scale(.977)",filter:"blur(9px)"},
-    {opacity:1,transform:"none",filter:"blur(0px)"}
+    {opacity:0,transform:"scale(.968)",filter:"blur(8px) brightness(.65)"},
+    {opacity:1,transform:"scale(1)",filter:"blur(0px) brightness(1)"}
   ],{duration:1750,easing:"cubic-bezier(.18,.61,.26,1)"});
   schedule(CUE_MS);
 }
@@ -1017,16 +1113,22 @@ document.addEventListener("visibilitychange",()=>{
 });
 reduced.addEventListener?.("change",()=>{if(reduced.matches&&revealing)showChoices(true);});
 
-const filmScene=scenes[1],quote=byId("dunnerQuote");
-const pieces=Array.from(quote.querySelectorAll(".clause span"));
+const filmScene=scenes[1],quote=byId("dunnerQuote"), titleCard=byId("titleCard");
+const titlesOnFilm=[quote,byId("speaker"),byId("affiliation")];
 const extras=Array.from(filmScene.querySelectorAll(".film-extra"));
 let inIntro=false,hold,finished,moves=[];
-function endIntro(){
-  clearTimeout(hold);clearTimeout(finished);
+function cancelShots(){
   for(const move of moves)move.cancel();
-  moves=[];inIntro=false;
+  moves=[];
+}
+function endIntro(){
+  clearTimeout(hold);clearTimeout(finished);cancelShots();
+  inIntro=false;
   filmScene.classList.remove("prologue","lifting");
   extras.forEach(node=>node.inert=false);
+}
+function playShot(node,steps,duration,delay=0,easing="cubic-bezier(.24,.69,.27,1)"){
+  moves.push(node.animate(steps,{duration,delay,fill:"both",easing}));
 }
 function revealFilm(instant=false){
   if(position!==1)return;
@@ -1035,31 +1137,36 @@ function revealFilm(instant=false){
     if(!byId("frame").firstChild)film();
     return;
   }
-  const start=pieces.map(el=>el.getBoundingClientRect());
+  const start=titlesOnFilm.map(el=>el.getBoundingClientRect());
+  cancelShots();
   filmScene.classList.remove("prologue");
   filmScene.classList.add("lifting");
-  const end=pieces.map(el=>el.getBoundingClientRect());
+  const end=titlesOnFilm.map(el=>el.getBoundingClientRect());
   film();
-  // Keep the original line spacing until the phrases are aligned horizontally.
-  const midTop=end[0].top+(start[0].top-end[0].top)*.25;
-  for(const [i,node] of pieces.entries()){
-    const a=start[i],b=end[i];
-    const offset=(a.left-b.left)+"px,"+(a.top-b.top)+"px";
-    const row=(a.top-start[0].top)/start[0].height;
-    const midY=midTop+row*b.height*1.15-b.top;
-    moves.push(node.animate([
-      {transform:"translate("+offset+") scale("+(a.width/b.width)+","+(a.height/b.height)+")"},
-      {transform:"translate(0,"+midY+"px) scale(1,1)",offset:.63},
-      {transform:"translate(0,0) scale(1)"}
-    ],{duration:1580,easing:"cubic-bezier(.59,0,.24,1)"}));
+  // Move each whole line of credit with the unbroken quotation.
+  for(const [i,node] of titlesOnFilm.entries()){
+    const from=start[i],to=end[i];
+    const x=from.left-to.left+(from.width-to.width)/2;
+    const y=from.top-to.top+(from.height-to.height)/2;
+    const scaleY=from.height/to.height,scaleX=from.width/to.width;
+    playShot(node,[
+      {transform:"translate3d("+x+"px,"+y+"px,0) scale("+scaleX+","+scaleY+")"},
+      {transform:"translate3d(0,0,0) scale(1,1)"}
+    ],2100,0,"cubic-bezier(.63,.01,.13,1)");
   }
-  for(const node of extras){
-    moves.push(node.animate([
-      {opacity:0,transform:"translateY(34px)"},
-      {opacity:1,transform:"translateY(0)"}
-    ],{delay:node.classList.contains("credit")?1130:1020,duration:830,fill:"backwards",easing:"cubic-bezier(.19,.77,.23,1)"}));
+  // Open the frame from its centre, then bring up the invitation.
+  playShot(byId("frame"),[
+    {clipPath:"inset(49.8% 0)",opacity:0,filter:"brightness(.12) saturate(.35)",transform:"scale(1.04)"},
+    {clipPath:"inset(27% 0)",opacity:.85,filter:"brightness(.50) saturate(.6)",transform:"scale(1.02)",offset:.43},
+    {clipPath:"inset(0% 0)",opacity:1,filter:"brightness(1) saturate(1)",transform:"scale(1)"}
+  ],1470,1030,"cubic-bezier(.45,0,.16,1)");
+  for(const [selector,delay] of [[".opening .eyebrow",1280],[".opening h1",1340],[".invitation",1460],[".film-next",1580],[".caption",1600],["#access",1660],["#aboutBtn",1660]]){
+    playShot(filmScene.querySelector(selector),[
+      {opacity:0,filter:"blur(4px)",transform:"translateY(16px)"},
+      {opacity:1,filter:"blur(0)",transform:"translateY(0)"}
+    ],960,delay);
   }
-  finished=setTimeout(endIntro,1960);
+  finished=setTimeout(endIntro,2620);
 }
 function beginFilm(play){
   endIntro();
@@ -1067,13 +1174,12 @@ function beginFilm(play){
   if(inIntro){
     filmScene.classList.add("prologue");
     extras.forEach(node=>node.inert=true);
-    moves.push(quote.animate([
-      {opacity:.07,filter:"blur(7px)",transform:"scale(.955)"},
-      {opacity:1,filter:"blur(0)",transform:"scale(1)"}
-    ],{duration:970,easing:"cubic-bezier(.17,.67,.26,1)"}));
-    hold=setTimeout(()=>revealFilm(),4200);
+    playShot(titleCard,[{transform:"scale(.966)"},{transform:"scale(1.012)"}],4400,0,"cubic-bezier(.23,.29,.42,.98)");
+    playShot(quote,[{opacity:.74,filter:"brightness(.9)"},{opacity:1,filter:"brightness(1)"}],850);
+    hold=setTimeout(()=>revealFilm(),4400);
   }else film();
 }
+
 function skipIntro(e){
   if(!inIntro)return;
   e.preventDefault();e.stopPropagation();
@@ -1130,7 +1236,13 @@ function draw(n,historyMode="push",sub=0,showAll=false){
   if(historyMode!=="none")history[historyMode+"State"]({session,step:n,part,editing},"",location.pathname+location.search);
   document.title=["","Has Mania Changed?","Sharing","Early practice","Five questions","Your response","Review and send","Thank you"][n]+(n===1?" · An oral history project":" · Has Mania Changed?");
   window.scrollTo(0,0);
-  if(n!==1&&n!==4&&!reduced.matches&&el.animate)el.animate([{opacity:.12,transform:"translateY(7px)"},{opacity:1,transform:"none"}],{duration:480,easing:"ease-out"});
+  if(n!==1&&!reduced.matches&&el.animate){
+    const chapter=n===2||n===4||n===7;
+    if(n!==4||!showAll)el.animate([
+      {opacity:chapter ? .02 : .15,filter:"brightness(.45)"},
+      {opacity:1,filter:"brightness(1)"}
+    ],{duration:chapter?890:470,easing:"cubic-bezier(.17,.69,.23,1)"});
+  }
   if(n!==1||!inIntro)(n===3?panel[part]:el).querySelector("h1,h2").focus({preventScroll:true});
 }
 function back(){
