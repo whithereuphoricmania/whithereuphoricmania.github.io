@@ -60,8 +60,10 @@ body[data-view=prompts] #beam{opacity:1;animation:drift 23s ease-in-out infinite
 .caption{margin-top:.65rem;display:flex;align-items:center;gap:.35rem 1rem;flex-wrap:wrap;justify-content:space-between;font-size:1.06rem;color:var(--muted)}
 .caption a{padding:.55rem 0}
 .permission .copy{width:min(100%,51rem)}
-.permission h2{font-size:clamp(2.3rem,calc(4vw * var(--zoom)),4rem);margin-bottom:.6rem}
-.permission h2+p{color:var(--muted);font-size:1.17rem}
+.permission h2{font-size:clamp(2.3rem,calc(4vw * var(--zoom)),4rem);max-width:23ch;margin:0 auto .6rem;text-wrap:balance}
+#sharingIntro{color:var(--muted);font-size:1.2rem;line-height:1.5;max-width:63ch;margin:.85rem auto 0;text-wrap:pretty}
+#sharingIntro a{color:var(--gold);text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
+#sharingIntro a:hover{color:#fff3df}
 #permissionList{margin:1.45rem 0 .62rem;min-inline-size:0;padding:0;border:0;text-align:left}
 #permissionList label{border:1px solid #c8b39546;display:flex;align-items:center;padding:.78rem 1.22rem;gap:1.24rem;background:#fff1e104;border-radius:.7rem;cursor:pointer}
 #permissionList label+label{margin-top:.64rem}
@@ -69,15 +71,11 @@ body[data-view=prompts] #beam{opacity:1;animation:drift 23s ease-in-out infinite
 #permissionList input{accent-color:var(--gold);flex:none;width:1.45rem;height:1.45rem;cursor:pointer;margin:0}
 #permissionList b{font-weight:600;font-size:1.29rem;line-height:1.25}
 #permissionList small{display:block;color:#d2cec8;font-size:1.09rem;margin-top:.12rem;line-height:1.4}
-#namedTerms,#wordsTerms{text-align:left;padding:.3rem .35rem .6rem}
-#namedTerms label{display:flex;gap:.8rem;align-items:center;min-height:48px;cursor:pointer;color:var(--ink);font-size:1.15rem;font-weight:600;margin-top:.3rem}
-#ccLicence{accent-color:var(--gold);width:1.4rem;height:1.4rem;flex:none;margin:0}
-#licenceEffect{margin-left:2.2rem}
 .sharingLinks{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 1.45rem}
 .sharingLinks :is(a,button){display:inline-flex;align-items:center;min-height:44px;color:var(--muted)}
 .sharingLinks :is(a,button):hover{color:var(--gold)}
 #finalCheck #summaryScope{margin-top:.32rem}
-@media(max-width:540px){#licenceEffect{margin:0}.sharingLinks{gap:0 1rem}}
+@media(max-width:540px){#sharingIntro{font-size:1.1rem;line-height:1.4}.sharingLinks{gap:0 1rem}}
 #choosePerm{margin-top:.9rem}
 .practice-frame{width:min(100%,64rem)}
 .practice h2{margin:1.3rem auto 2.5rem;max-width:26ch;font-size:clamp(2.35rem,calc(4.25vw * var(--zoom)),4.7rem)}
@@ -626,19 +624,12 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
   <section data-scene="permission" class="scene split permission" hidden>
     <div class="copy">
       
-      <h2 tabindex="-1" id="permtitle">What may we share?</h2>
-      <p id="practiceScope">Published replies may include the year, place and setting of your early practice.</p>
-      <fieldset id="permissionList" aria-labelledby="permtitle" aria-describedby="practiceScope">
-        <label><input type="radio" value="named" name="permission" aria-controls="namedTerms"><span><b>Publish with my name</b><small>Peter Grace may share all or part of my reply, including recordings, on this site, Substack and public platforms such as YouTube.</small></span></label>
-        <label><input type="radio" value="words" name="permission" aria-controls="wordsTerms"><span><b>Quote me without my name</b><small>Use written excerpts from my reply or transcript. Leave out my name and recording.</small></span></label>
-        <label><input type="radio" value="private" name="permission"><span><b>Keep my response private</b><small>For Peter Grace only. Please don’t publish it.</small></span></label>
+      <h2 tabindex="-1" id="permtitle">How may we share your contribution?</h2>
+      <p id="sharingIntro">This archive is being created for all humanity. Published contributions are freely available to everyone, everywhere, to view and share under the project's <a href="/licensing.html" target="_blank" rel="noopener noreferrer">Creative Commons licence</a>.</p>
+      <fieldset id="permissionList" aria-labelledby="permtitle" aria-describedby="sharingIntro">
+        <label><input type="radio" value="named" name="permission" autocomplete="off"><span><b>Publish with my name</b><small>I wish to share my recollections with humanity under my own name.</small></span></label>
+        <label><input type="radio" value="unnamed" name="permission" autocomplete="off"><span><b>Publish without my name</b><small>I wish to share my recollections with humanity without being named.</small></span></label>
       </fieldset>
-      <div id="namedTerms" class="note" hidden>
-        <p id="namedPartners">Project partners, including libraries, universities and museums, may preserve, host and exhibit my published contribution. I keep my copyright.</p>
-        <label><input type="checkbox" id="ccLicence" autocomplete="off" aria-describedby="licenceEffect" disabled>Optional · Allow public sharing under CC BY-NC-ND 4.0</label>
-        <p id="licenceEffect">Anyone worldwide may share unchanged copies of my published contribution for noncommercial purposes with credit. I cannot withdraw this licence once granted. <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener noreferrer">Read the licence</a></p>
-      </div>
-      <p id="wordsTerms" class="note" hidden></p>
       <p class="error" id="permError" role="alert"></p>
       <div class="journey"><button class="primary" id="choosePerm" data-next>Continue</button></div>
       <div class="sharingLinks note"><button class="linklike" id="moreInfo">About the project and sharing</button></div>
@@ -808,10 +799,8 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
     <p>David Dunner’s interview with Joseph Goldberg prompted this project. They recall patients with striking grandiosity and expansiveness. I’d love to hear what you saw in your own practice, including where your experience differed from theirs.</p>
     <h3 id="privacyTitle" tabindex="-1">What you can share</h3>
     <p>The year, place and clinical setting help readers understand what you saw. I may include these details with either publication choice.</p>
-    <p><strong>With your name</strong>, I may share some or all of your reply, including a recording, on this site, Substack and public platforms such as YouTube. Project partners such as libraries, universities and museums may preserve, host and exhibit it.</p>
-    <p>You keep your copyright. The optional CC BY-NC-ND 4.0 licence lets anyone worldwide share unchanged copies of your published contribution for noncommercial purposes with credit. Once granted, this licence cannot be withdrawn. Leave the box unchecked to give only the project permissions above.</p>
-    <p><strong>Without your name</strong>, I may publish only written excerpts from your response or transcript on this site and its Substack. I won't share your recording. Someone who knows your story might recognise it.</p>
-    <p><strong>Private replies</strong> stay with me. I won't publish or quote them.</p>
+    <p>Either publication choice lets me share your writing, audio or video under the project’s Creative Commons licence. You decide whether your name appears alongside it.</p>
+    <p>If you’d prefer to write privately, <a href="mailto:whithereuphoricmania@gmail.com?subject=Has%20Mania%20Changed%3F%20%E2%80%94%20Private%20correspondence">email me directly</a>.</p>
     <p>Your email address is for correspondence only. Please leave out anything that could identify a patient.</p>
     <p>Your draft stays on this device until you select Send response. The project then saves your reply, any recording and your choices in a private Google Drive folder and notifies me by email. If you email me directly, I’ll keep your reply private unless you explicitly authorise publication.</p>
     <p>To change your wishes, correct your account or withdraw it, email <a href="mailto:whithereuphoricmania@gmail.com">whithereuphoricmania@gmail.com</a>. I can remove material from the project, though I can’t retrieve copies other people have made.</p>
@@ -1140,23 +1129,12 @@ const picked = () => document.querySelector("input[name=permission]:checked");
 const permission = () => picked()?.value;
 const label = () => picked().parentElement.querySelector("b").textContent;
 const permText = () => picked().parentElement.querySelector("small").textContent;
-const scopeText = "Publication is limited to the Has Mania Changed? website and its Substack. Copyright stays with the contributor.";
-const licenceChoice = () => permission()==="named" && byId("ccLicence").checked ? "CC BY-NC-ND 4.0" : "None";
 const details = () => [input("year"),input("place"),input("setting")].filter(Boolean).join(" · ");
 const dirty = () => { for (const type in receipts) delete receipts[type]; };
 function updateSharing(){
-  const named=permission()==="named";
-  show("namedTerms",named);
-  show("wordsTerms",permission()==="words");
-  byId("ccLicence").disabled=!named;
-  if(!named){
-    byId("ccLicence").checked=false;
-    byId("creditName").value="";
-  }
+  if(permission()!=="named")byId("creditName").value="";
 }
-say("wordsTerms",scopeText);
-byId("ccLicence").checked=false;
-document.querySelectorAll('input[name="permission"],#ccLicence').forEach(field=>{
+document.querySelectorAll('input[name="permission"]').forEach(field=>{
   field.addEventListener("change",()=>{dirty();updateSharing();});
 });
 
@@ -1334,12 +1312,9 @@ function review(){
   }
   say("summaryPractice",details() || "No details added.");
   say("summaryPermission",label());
-  const named=permission()==="named", words=permission()==="words";
-  show("summaryScope",named||words);
-  say("summaryScope",named?
-    "Your reply and recordings may appear on this site, Substack and public platforms such as YouTube. Project partners may preserve, host and exhibit them. Early practice details may be included. "+
-      (licenceChoice()==="None"?"No additional public licence.":"You also chose CC BY-NC-ND 4.0. This licence cannot be withdrawn once granted."):
-    words?"Written excerpts only, on this site and Substack. Early practice details may be included. Your name and recording stay private.":"");
+  const includePractice=!!details();
+  show("summaryScope",includePractice);
+  say("summaryScope",includePractice?"Your early practice details may appear with your response.":"");
   show("nameField",permission()==="named");
   byId("creditName").required=permission()==="named";
   say("sendError");say("sendNotice");say("copyStatus");show("alternative",false);show("copyArea",false);
@@ -1621,18 +1596,19 @@ if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){
 
 function submissionText(){
   const named = permission()==="named";
-  const publish = named || permission()==="words";
+  if(!named && permission()!=="unnamed")throw Error("Choose how to publish your response.");
   const lines=[
-    "Has Mania Changed? | contributor review, version 5",
+    "Has Mania Changed? | contributor review, version 6",
     "Submitted at "+new Date().toISOString(),
     "Format: "+kind,
     "Sharing choice: "+label(),
     permText(),
-    ...(publish ? [byId("practiceScope").textContent,named?byId("namedPartners").textContent:scopeText] : []),
-    ...(named ? ["Public licence for my published contribution: "+licenceChoice()] : []),
+    byId("sharingIntro").textContent,
+    "Public licence for my published contribution: CC BY-NC-ND 4.0",
+    "Sharing terms: https://whithereuphoricmania.github.io/licensing.html (version 6)",
     named ? "Publish under: "+input("creditName") : "No public attribution.",
     "",
-    publish ? "EARLY PRACTICE - may be published" : "EARLY PRACTICE - do not publish",
+    "EARLY PRACTICE - may be published",
     "First regular clinical contact with mania: "+(input("year")||"Unspecified"),
     "Main location in the first five years: "+(input("place")||"Unspecified"),
     "Clinical setting: "+(input("setting")||"Unspecified"),
