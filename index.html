@@ -87,8 +87,19 @@ input[type=text],input[type=email]{background:#0d0c0bbf;color:var(--ink);width:1
 ::placeholder{opacity:1;color:#b9b3ae}
 .practice input{max-width:26rem;text-align:center}
 .practice #year{max-width:17rem}
-#placeHint{margin:-.55rem auto .85rem;color:var(--muted);font-size:1.2rem;text-wrap:balance}
-.practice #place{max-width:32rem}
+.practice #locationQuestion{margin:.75rem auto .8rem;max-width:25ch;font-size:clamp(2rem,calc(min(4vw,6.4vh)*var(--zoom)),4rem)}
+#placeHint{max-width:48ch;margin:0 auto 1.15rem;color:var(--muted);font-size:1.12rem;text-wrap:balance}
+.practice .locations{width:min(100%,32rem);margin:auto;text-align:left;display:grid;gap:.95rem}
+.locations label{display:block;font-size:1.14rem;font-weight:500;line-height:1.28;text-wrap:pretty}
+.locations label span{font-weight:400;color:var(--muted)}
+.practice .locations input{display:block;margin-top:.36rem;max-width:100%;text-align:left;padding:.62em .8em;font-size:1.16rem}
+.practice-frame:has(#locationStep:not([hidden])) .actions{margin-top:1.25rem}
+@media(max-width:540px){
+ .practice #locationQuestion{font-size:clamp(1.9rem,calc(8.5vw * var(--zoom)),2.5rem)}
+ #placeHint{margin-bottom:.95rem;font-size:1.05rem}
+ .practice .locations{gap:.8rem}
+ .locations label{font-size:1.06rem}
+}
 .practice .actions{margin-top:2rem}
 #practiceNext{min-width:10rem}
 .practice .note{margin-top:.95rem}
@@ -709,10 +720,17 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
         </div>
         <input id="year" type="text" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="Or enter a year" aria-describedby="practiceError" required>
       </div>
-      <div class="practice-item" hidden>
-        <h2 tabindex="-1"><label for="place">Where did you see most of your patients with mania early in your career?</label></h2>
-        <p id="placeHint">Think of your first five years. A hospital, city, region or country is fine.</p>
-        <input id="place" type="text" maxlength="140" autocomplete="off" aria-describedby="placeHint practiceError" required>
+      <div class="practice-item" id="locationStep" hidden>
+        <h2 tabindex="-1" id="locationQuestion">Where did you practise early in your career?</h2>
+        <p id="placeHint">Think of where you saw most of your patients with mania in those first five years.</p>
+        <div class="locations">
+          <label for="country">Country
+            <input id="country" type="text" maxlength="140" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-describedby="placeHint practiceError" required>
+          </label>
+          <label for="place">City, region or place of practice <span>(optional)</span>
+            <input id="place" type="text" maxlength="140" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" aria-describedby="practiceError">
+          </label>
+        </div>
       </div>
       <div class="practice-item" hidden>
         <h2 tabindex="-1" id="settingQuestion">What was your main clinical setting then?</h2>
@@ -817,12 +835,12 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
           <input type="text" maxlength="110" id="creditName" autocomplete="name">
         </div>
         <div>
-          <label for="address">Your email address</label>
-          <input id="address" type="email" required autocomplete="email" inputmode="email" maxlength="254">
+          <label for="address">Your email address (private)</label>
+          <input id="address" type="email" required autocomplete="email" inputmode="email" maxlength="254" aria-describedby="emailPurpose">
           <input type="text" id="website" autocomplete="off" tabindex="-1" aria-hidden="true" hidden>
         </div>
       </div>
-      <p class="note">Your reply goes to the project's private Google Drive. The site also tries to notify Peter Grace by email.</p>
+      <p class="note" id="emailPurpose">Peter Grace may email you to follow up or help with your response. Your reply is saved in the project's private Google Drive.</p>
       <section id="otherDrafts" aria-labelledby="draftWarning" hidden>
         <p id="draftWarning"></p>
         <div id="reviewDrafts"></div>
@@ -877,10 +895,10 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
     <p>I’m Peter Grace. I’m collecting first-hand recollections from practising and retired psychiatrists about the ways mania presented at different points in their careers.</p>
     <p>David Dunner’s interview with Joseph Goldberg prompted this project. They recall patients with striking grandiosity and expansiveness. I’d love to hear what you saw in your own practice, including where your experience differed from theirs.</p>
     <h3 id="privacyTitle" tabindex="-1">What you can share</h3>
-    <p>The year, place and clinical setting help readers understand what you saw. I may include these details with either publication choice.</p>
+    <p>The year or decade, country and clinical setting help readers understand what you saw. You can also give a city, region or place of practice. I may include these details with either publication choice.</p>
     <p>Either publication choice lets me share your writing, audio or video under the project’s Creative Commons licence. You decide whether your name appears alongside it.</p>
     <p>If you’d prefer to write privately, <a href="mailto:whithereuphoricmania@gmail.com?subject=Has%20Mania%20Changed%3F%20%E2%80%94%20Private%20correspondence">email me directly</a>.</p>
-    <p>Your email address is for correspondence only. Please leave out anything that could identify a patient.</p>
+    <p>Your email address stays private. I may use it to follow up or help with your response. Please leave out anything that could identify a patient.</p>
     <p>When you select Send response, the project saves your reply, any recording and your choices in a private Google Drive folder and tries to notify me by email. The contribution email link opens a draft with your sharing choice and early practice details. Other direct correspondence stays private unless you explicitly authorise publication.</p>
     <p>To change your wishes, correct your account or withdraw it, email <a href="mailto:whithereuphoricmania@gmail.com">whithereuphoricmania@gmail.com</a>. I can remove material from the project, though I can’t retrieve copies other people have made.</p>
     <button class="secondary closeInfo">Close</button>
@@ -1247,7 +1265,7 @@ let position = 0, editing = false, session = Date.now(), finalPlayer;
 const picked = () => document.querySelector("input[name=permission]:checked");
 const permission = () => picked()?.value;
 const label = () => picked().parentElement.querySelector("b").textContent;
-const details = () => [input("year"),input("place"),input("setting")].filter(Boolean).join(" · ");
+const details = () => [input("year"),practiceLocation(),input("setting")].filter(Boolean).join(" · ");
 const dirty = () => { for (const type in receipts) delete receipts[type]; };
 function updateSharing(){
   if(permission()!=="named")byId("creditName").value="";
@@ -1471,7 +1489,7 @@ function review(){
 const CUE_MS = 4600;
 const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
 const panel=Array.from(document.querySelectorAll(".practice-item"));
-const fields=["year","place","setting"];
+const fields=["year","country","setting"];
 let part=0,count=0,revealing=false,ticker=0,due=0,remaining=0;
 const stage=scenes[4],answers=byId("answers");
 function fitChoices(){
@@ -1652,14 +1670,21 @@ function practiceIssue(i){
     if(!/^(?:19|20)\d(?:\d|0s)$/i.test(value)||Number(value.slice(0,4))>new Date().getFullYear())
       return "Choose a decade or enter a four-digit year up to "+new Date().getFullYear()+".";
   }else if(i===1){
-    if(!value||/^unspecified$/i.test(value)||/[\u0000-\u001f\u007f]/.test(value))
-      return "Please enter a hospital, city, region or country.";
+    if(!validCountry(value))
+      return "Please enter the country where you practised.";
+    if(/[\u0000-\u001f\u007f]/.test(input("place")))return "Please check the place of practice.";
+    if(practiceLocation().length>140)return "Please shorten the place of practice or leave it blank. The whole location can be up to 140 characters.";
   }else if(!["Inpatient","Outpatient","Both"].includes(value))return "Choose Inpatient, Outpatient or Both.";
   return "";
 }
 function firstMissingPractice(){return fields.findIndex((field,i)=>practiceIssue(i));}
+function validCountry(value){
+  return /\p{L}/u.test(value)&&!/^unspecified$/i.test(value)&&!/[\u0000-\u001f\u007f]/.test(value);
+}
 function requestPractice(){
-  const target=part===2?byId("settings").querySelector("button"):byId(fields[part]);
+  let target=byId(fields[part]);
+  if(part===2)target=byId("settings").querySelector("button");
+  if(part===1&&validCountry(input("country")))target=byId("place");
   target.setAttribute("aria-invalid","true");
   say("practiceError",practiceIssue(part));target.focus();
 }
@@ -1667,6 +1692,7 @@ function updatePractice(){
   const value=input(fields[part]);
   say("practiceError");
   byId(fields[part]).removeAttribute("aria-invalid");
+  if(part===1)byId("place").removeAttribute("aria-invalid");
   show("practiceNext",part!==2||!!value);
   say("practiceNext",part===2&&editing?"Return to review":"Continue");
   for(const b of panel[part].querySelectorAll("button")){
@@ -1678,8 +1704,15 @@ function updatePractice(){
 }
 for(const [i,p] of panel.entries()){
   const field=byId(fields[i]);
-  field.addEventListener("input",updatePractice);
-  field.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();advance();}});
+  for(const item of p.querySelectorAll("input")){
+    item.addEventListener("input",updatePractice);
+    item.addEventListener("keydown",e=>{
+      if(e.key!=="Enter"||e.isComposing)return;
+      e.preventDefault();
+      if(item.id==="country"&&!practiceIssue(1))byId("place").focus();
+      else advance();
+    });
+  }
   for(const b of p.querySelectorAll("button"))b.onclick=()=>{
     field.value=b.dataset.value;dirty();advance();
   };
@@ -1805,13 +1838,17 @@ function submissionText(){
     "",
     "EARLY PRACTICE - may be published",
     "First regular clinical contact with mania: "+(input("year")||"Unspecified"),
-    "Main location in the first five years: "+(input("place")||"Unspecified"),
+    "Main location in the first five years: "+(practiceLocation()||"Unspecified"),
     "Clinical setting: "+(input("setting")||"Unspecified"),
     "",
     "RESPONSE",
     kind==="text"?input("words"):"See separate "+kind+" recording."
   ];
   return lines.join("\n");
+}
+// Keep the existing receipt format and the archive's country-first location sort.
+function practiceLocation(){
+  return [input("country"),input("place")].filter(Boolean).join(" · ");
 }
 function sharingLabel(named){return named?"Publish with my name":"Publish without my name";}
 function prepareEmail(){
@@ -1822,7 +1859,7 @@ function prepareEmail(){
     "https://whithereuphoricmania.github.io/licensing.html",
     sharingLabel(named)+(named?" — "+(input("creditName")||"[add your name]"):"."),"",
     "Early practice details for publication",
-    "Year or decade: "+input("year"),"Place: "+input("place"),"Setting: "+input("setting"),"",
+    "Year or decade: "+input("year"),"Place: "+practiceLocation(),"Setting: "+input("setting"),"",
     "My recollection",""
   ];
   byId("choiceEmail").href=contact+"&body="+encodeURIComponent(lines.join("\r\n"));
