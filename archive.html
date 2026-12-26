@@ -179,17 +179,24 @@ function entry(raw){
   const text=value(raw.text);
   const media=full && raw.format!=="text" && /^[a-zA-Z0-9_-]+$/.test(value(raw.media))?value(raw.media):"";
   const resourceKey=media && /^[a-zA-Z0-9_-]+$/.test(value(raw.resourceKey))?value(raw.resourceKey):"";
-  if(!media&&!text)return;
+  let youtube="";
+  if(Object.prototype.hasOwnProperty.call(raw,"youtube")){
+    if(!full||raw.format!=="video"||raw.media||raw.resourceKey||text||
+      typeof raw.youtube!=="string"||!/^[A-Za-z0-9_-]{11}$/.test(raw.youtube))return;
+    youtube=raw.youtube;
+  }
+  const recording=media||youtube;
+  if(!recording&&!text)return;
   const practice=[raw.year,raw.place,raw.setting].map(value).filter(Boolean).join(" · ");
   const date=new Date(value(raw.published));
   return {
-    id:value(raw.id),name:unnamed?"Name withheld":person||"Unnamed contributor",unnamed,text,media,resourceKey,
+    id:value(raw.id),name:unnamed?"Name withheld":person||"Unnamed contributor",unnamed,text,media,resourceKey,youtube,
     licence:full&&raw.licence==="CC BY-NC-ND 4.0"?"CC BY-NC-ND 4.0":person?"Published by permission. Copyright stays with the contributor.":"Published by permission.",
     context:practice?"Early practice · "+practice:"",
     date:Number.isFinite(date.getTime())?"Published "+date.toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"}):"",
-    format:media?raw.format:"text",
-    label:media?(raw.format==="video"?"Video":"Audio"):(full?"Written recollection":"Written excerpt"),
-    action:media?(raw.format==="video"?"Watch":"Listen"):(full?"Read":"Read excerpt")
+    format:recording?raw.format:"text",
+    label:recording?(raw.format==="video"?"Video":"Audio"):(full?"Written recollection":"Written excerpt"),
+    action:recording?(raw.format==="video"?"Watch":"Listen"):(full?"Read":"Read excerpt")
   };
 }
 function line(css,text){
@@ -252,24 +259,29 @@ function detail(item){
     credit.replaceChildren(attribution+" · ",licenceLink);
   }else credit.textContent=item.licence;
   const player=get("player");
-  player.hidden=!item.media;
-  if(!item.media){player.replaceChildren();return;}
+  const youtube=item.youtube;
+  player.hidden=!item.media&&!youtube;
+  if(player.hidden){player.replaceChildren();return;}
   player.className=item.format;
   const url="https://drive.google.com/file/d/"+item.media;
   const query=item.resourceKey?"?resourcekey="+encodeURIComponent(item.resourceKey):"";
-  const preview=url+"/preview"+query;
+  const preview=youtube?"https://www.youtube-nocookie.com/embed/"+youtube+"?playsinline=1":url+"/preview"+query;
   // Keep an unchanged player mounted when another entry or its caption changes.
   let frame=player.querySelector("iframe");
   if(!frame||frame.src!==preview){
     frame=document.createElement("iframe");
     frame.allowFullscreen=true;
+    if(youtube){
+      frame.referrerPolicy="strict-origin-when-cross-origin";
+      frame.allow="encrypted-media; picture-in-picture; fullscreen";
+    }
     frame.src=preview;
     player.replaceChildren(frame,document.createElement("a"));
   }
   frame.title=item.unnamed?item.label+" recording, name withheld":item.label+" recording by "+item.name;
   const link=player.querySelector("a");
-  link.href=url+"/view"+query;
-  link.textContent=(item.format==="video"?"Watch":"Listen")+" on Google Drive";
+  link.href=youtube?"https://www.youtube.com/watch?v="+youtube:url+"/view"+query;
+  link.textContent=youtube?"Watch on YouTube":(item.format==="video"?"Watch":"Listen")+" on Google Drive";
 }
 function route(focus){
   if(!ready)return;
