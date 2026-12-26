@@ -687,14 +687,14 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
         <div id="ready">
           <p id="deviceHelp"></p>
           <div class="row">
-            <button class="primary" id="start"><span class="dot"></span>Start recording</button>
-            <button class="secondary" id="pick">Choose a file</button>
+            <button class="primary" id="start" aria-describedby="deviceHelp"><span class="dot"></span>Start recording</button>
+            <button class="secondary" id="pick" aria-describedby="deviceHelp">Choose a file</button>
             <input type="file" id="mediaFile" hidden>
           </div>
         </div>
         <div id="during" hidden>
           <video id="live" muted playsinline autoplay hidden></video>
-          <div class="timer"><span class="dot"></span><span id="timerState">Recording</span><span id="clock">00:00</span></div>
+          <div class="timer"><span class="dot"></span><span id="timerState" role="status">Recording</span><span id="clock" role="timer" aria-label="Time recorded and limit">00:00</span></div>
           <p id="level" class="note" hidden>Microphone level <meter min="0" max="1" value="0" aria-label="Microphone level"></meter></p>
           <div class="row">
             <button class="primary" id="stop">Stop recording</button><button class="secondary" id="pause">Pause</button>
@@ -751,10 +751,10 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
           <input type="text" id="website" autocomplete="off" tabindex="-1" aria-hidden="true" hidden>
         </div>
       </div>
-      <p class="note">Google delivers your response to Peter Grace’s project inbox.</p>
+      <p class="note">When you send, your reply goes to the project’s private Google Drive. Peter Grace gets an email notification.</p>
       <div class="journey"><button id="submit" class="primary">Send response</button></div>
     </div>
-    <p role="status" id="sendNotice"></p>
+    <p role="status" aria-atomic="true" id="sendNotice"></p>
     <p role="alert" class="error" id="sendError"></p>
     <div id="alternative" hidden>
       <p id="alternativeHelp"></p>
@@ -791,14 +791,14 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
     <p>With your name, I may share your reply or recording in full or in part. Without your name, I'll quote only your words in writing, including from a transcript. Private replies stay with me.</p>
     <p>You keep your copyright. I'll ask before using your contribution anywhere beyond this website and the project's Substack.</p>
     <p>Your email address is for correspondence only. Please leave out anything that could identify a patient.</p>
-    <p>Drafts stay on your device until you send. Google then delivers your response and your choices to the project inbox. If you email me directly, I’ll keep your reply private unless you explicitly authorise publication.</p>
+    <p>Your draft stays on this device until you select Send response. The project then saves your reply, any recording and your choices in a private Google Drive folder and notifies me by email. If you email me directly, I’ll keep your reply private unless you explicitly authorise publication.</p>
     <p>To change your wishes, correct your account or withdraw it, email <a href="mailto:whithereuphoricmania@gmail.com">whithereuphoricmania@gmail.com</a>. I can remove material from the project, though I can’t retrieve copies other people have made.</p>
     <button class="secondary closeInfo">Close</button>
   </div>
 </dialog>
 <script>"use strict";
-// Optional Google Apps Script deployment. If empty, the sender uses their own mail app.
-const INBOX_URL = "https://script.google.com/macros/s/AKfycbxj4iQ3zRFdtXpavZ1JxMJS7E-lzqU_crwGSgGrhlzmW4Z7kEci-w25t9bcULa1iCBPTA/exec";
+// Write-only web app. The private folder and Drive upload session stay on the server.
+const INBOX_URL = "https://script.google.com/macros/s/AKfycbw65QpMEp5jaT9Li7K_4NdLVnw6PUM0CQbNXT4EMUzxBKPaBeQASzAJsE6TfFPMeyy4/exec";
 const mailbox = "whithereuphoricmania@gmail.com";
 const byId = id => document.getElementById(id);
 const on = (id, fn) => byId(id).addEventListener("click", fn);
@@ -806,7 +806,8 @@ const show = (id, flag=true) => { byId(id).hidden = !flag; };
 const say = (id, value="") => { byId(id).textContent = value; };
 
 const contact = "mailto:" + mailbox + "?subject=Has%20Mania%20Changed%3F";
-const mediaLimit = 15 * 1024 * 1024;
+const mediaLimit = 250 * 1024 * 1024;
+const recordingMinutes = {audio:60, video:30};
 let scale = 0;
 try { scale = Math.max(0, Math.min(3, Number(localStorage.getItem("hm-text")) || 0)); } catch {}
 function resize(n) {
@@ -839,6 +840,7 @@ const files = { audio: null, video: null };
 const receipts = {};
 let kind = "text", stream, recorder, opening = 0, busy = false, playingURL, timer, audioContext;
 let nowRecording = false, sending = false, started = 0, elapsed = 0;
+let recordingDeadline, stopReason = "", screenLock = null, wakeRequest = null;
 const hasRecorder = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 const contentType = file => (file.type || "").split(";")[0].toLowerCase();
 function releasePreview() {
@@ -862,8 +864,8 @@ function render() {
   say("error"); say("notice");
   if (!writing) {
     const device = kind === "audio" ? "microphone" : "camera and microphone";
-    say("deviceHelp", hasRecorder ? "Allow access to your " + device + " when asked. You can review your recording before sending. Recording stops at 15 MB." :
-      "Recording isn’t available in this browser. Choose an existing " + kind + " file or record one with your device first.");
+    say("deviceHelp", hasRecorder ? "Record up to " + recordingMinutes[kind] + " minutes. Allow access to your " + device + " and keep this page open. File limit 250 MB." :
+      "Recording isn't available in this browser. Choose an existing " + kind + " file up to 250 MB.");
     byId("mediaFile").accept = kind + "/*";
     byId("mediaFile").value = "";
     if (file) {
@@ -887,6 +889,10 @@ byId("mediaFile").addEventListener("change",e=>{
   const file = e.target.files[0];
   if (!file) return;
   e.target.value = "";
+  if (file.size > mediaLimit) {
+    say("error","This file is over 250 MB. Choose a smaller file or shorten the recording on your device and try again.");
+    return;
+  }
   if (!file.size || !file.type.startsWith(kind+"/")) {
     say("error","Please choose a non-empty " + kind + " file."); return;
   }
@@ -895,9 +901,39 @@ byId("mediaFile").addEventListener("change",e=>{
 for(const id of ["sound","movie"]) byId(id).addEventListener("error",()=>{
   if (playingURL && files[kind] && !byId(id).hidden) say("error","This browser cannot play the file. You can still save it or choose a different recording.");
 });
+// A pending request may resolve after Stop or after the tab becomes hidden.
+async function keepScreenAwake() {
+  if (!nowRecording || stopReason || document.hidden || screenLock || wakeRequest || !navigator.wakeLock) return;
+  const request = wakeRequest = {};
+  try {
+    const lock = await navigator.wakeLock.request("screen");
+    if (wakeRequest !== request || document.hidden || !nowRecording || stopReason) {
+      await lock.release();
+      return;
+    }
+    screenLock = lock;
+    lock.addEventListener("release",()=>{ if (screenLock === lock) screenLock = null; },{once:true});
+  } catch {
+    // Recording still works on devices that decline a screen wake lock.
+  } finally {
+    if (wakeRequest === request) wakeRequest = null;
+  }
+}
+async function releaseScreenLock() {
+  wakeRequest = null;
+  const lock = screenLock;
+  screenLock = null;
+  try { await lock?.release(); } catch {}
+}
+document.addEventListener("visibilitychange",()=>{
+  if (document.hidden) releaseScreenLock();
+  else keepScreenAwake();
+});
 function releaseDevices() {
   clearInterval(timer);
-  if (stream) for (const t of stream.getTracks()) t.stop();
+  clearTimeout(recordingDeadline);
+  releaseScreenLock();
+  if (stream) for (const t of stream.getTracks()) { t.onended = null; t.stop(); }
   stream = null;
   byId("live").srcObject = null;
   if (audioContext) audioContext.close().catch(()=>{});
@@ -925,31 +961,39 @@ function chooseFormat() {
     ["audio/mp4;codecs=mp4a.40.2","audio/webm;codecs=opus","audio/mp4","audio/webm","audio/ogg;codecs=opus"];
   return formats.find(m=>MediaRecorder.isTypeSupported?.(m));
 }
-function clock() {
-  const seconds = Math.floor((elapsed + (recorder?.state==="recording" ? performance.now()-started : 0)) / 1000);
-  say("clock",[Math.floor(seconds/60),seconds%60].map(i=>String(i).padStart(2,"0")).join(":"));
+function recordedMs() {
+  return elapsed + (recorder?.state==="recording" ? performance.now()-started : 0);
 }
-function stopRecording(){
+function armRecordingDeadline() {
+  clearTimeout(recordingDeadline);
+  recordingDeadline = setTimeout(()=>stopRecording("time"),recordingMinutes[kind]*60000-recordedMs());
+}
+function stopRecording(reason="manual"){
   if (recorder && recorder.state !== "inactive") {
+    stopReason = reason;
     byId("stop").disabled = byId("pause").disabled = true;
+    say("timerState","Finishing");
     recorder.stop();
     releaseDevices();
   }
 }
-on("stop",stopRecording);
+on("stop",()=>stopRecording());
 on("pause",()=>{
-  if (!recorder) return;
+  if (!recorder || stopReason) return;
   if (recorder.state === "recording") {
-    elapsed += performance.now() - started;
+    elapsed = recordedMs();
+    clearTimeout(recordingDeadline);
     recorder.pause();
     say("pause","Resume");
     say("timerState","Paused");
   } else if (recorder.state === "paused") {
     started = performance.now();
     recorder.resume();
+    armRecordingDeadline();
     say("pause","Pause");
     say("timerState","Recording");
   }
+  keepScreenAwake();
 });
 on("start",async()=>{
   if (busy || nowRecording) return;
@@ -970,15 +1014,32 @@ on("start",async()=>{
     if (video) options.videoBitsPerSecond = 450000;
     if (mimeType) options.mimeType = mimeType;
     try { recorder = new MediaRecorder(stream,options); } catch { recorder = new MediaRecorder(stream); }
-    const chunks=[];
-    let bytes = 0, autoStop = false, interrupted = false;
+    const chunks=[], minutes = recordingMinutes[kind];
+    let bytes = 0, lastSecond = -1, warning = 0;
+    function updateRecording() {
+      if (!nowRecording || stopReason || recorder?.state === "inactive") return;
+      const ms = recordedMs(), remaining = minutes*60000-ms, space = mediaLimit-bytes;
+      // Leave room for the final media chunk and container metadata.
+      if (space <= 2*1048576) { stopRecording("size"); return; }
+      if (remaining <= 0) { stopRecording("time"); return; }
+      const seconds = Math.floor(ms/1000);
+      if (seconds !== lastSecond) {
+        lastSecond = seconds;
+        const clock = [Math.floor(seconds/60),seconds%60].map(i=>String(i).padStart(2,"0")).join(":");
+        say("clock",clock+" / "+minutes+":00");
+      }
+      let level = 0, message = "";
+      if (space <= 5*1048576) { level=4; message="Almost at the file limit. Please finish now."; }
+      else if (remaining <= 30000) { level=3; message="Less than 30 seconds left. Please finish now."; }
+      else if (space <= 16*1048576) { level=2; message="Approaching the file limit. Please finish soon."; }
+      else if (remaining <= 120000) { level=1; message="Two minutes left. Please finish soon."; }
+      if (level > warning) { warning=level; say("notice",message); }
+    }
     recorder.ondataavailable = e=>{
       if (e.data.size) { chunks.push(e.data); bytes += e.data.size; }
-      if (bytes >= mediaLimit - 500000 && recorder?.state === "recording") {
-        autoStop = true; stopRecording();
-      } else if (bytes >= mediaLimit - 2000000) say("notice","Nearly at the email attachment limit. Please finish this recording soon.");
+      updateRecording();
     };
-    recorder.onerror = () => { interrupted = true; stopRecording(); };
+    recorder.onerror = () => stopRecording("interrupted");
     recorder.onstop = () => {
       const format = contentType(chunks[0] || {}) || recorder.mimeType.split(";")[0] || kind+"/webm";
       const mime = format.replace(/^(video|audio)\//, kind+"/");
@@ -993,25 +1054,30 @@ on("start",async()=>{
       render();
       if (!bytes) say("error","No recording was captured. Please try again or choose a file.");
       else {
-        if (autoStop) say("notice","The recording stopped at the attachment limit. You can review it and save a copy.");
-        if (interrupted) say("error","The device stopped unexpectedly. Please check the recording below.");
+        if (bytes > mediaLimit) say("error","This recording exceeds 250 MB. Save a copy before you leave, then shorten it on your device and choose the smaller file.");
+        else if (!stopReason || stopReason === "interrupted") say("error","Recording was interrupted. Please check what was captured and save a copy.");
+        else if (stopReason === "time") say("notice","Recording stopped at "+minutes+" minutes. You can listen back and save a copy.");
+        else if (stopReason === "size") say("notice","Recording stopped near the file limit. You can review it and save a copy.");
         byId(video?"movie":"sound").focus();
       }
     };
-    for (const t of stream.getTracks()) t.onended=()=>{interrupted = true;stopRecording();};
+    for (const t of stream.getTracks()) t.onended=()=>stopRecording("interrupted");
+    stopReason = "";
     recorder.start(1000);
     nowRecording = true;
     started = performance.now(); elapsed = 0;
+    armRecordingDeadline();
+    keepScreenAwake();
     byId("stop").disabled = byId("pause").disabled = false;
-    say("notice"); say("pause","Pause"); say("timerState","Recording"); say("clock","00:00");
+    say("notice"); say("pause","Pause"); say("timerState","Recording"); updateRecording();
     show("ready",false); show("during"); show("live",video);
     if (video) byId("live").srcObject = input;
     const read = makeMeter();
-    timer = setInterval(()=>{ clock(); read(); },160);
+    timer = setInterval(()=>{ updateRecording(); read(); },160);
     byId("stop").focus();
   } catch (err) {
-    releaseDevices(); nowRecording = false;
     if (token !== opening) return;
+    releaseDevices(); nowRecording = false;
     say("notice");
     const device = video ? "camera and microphone" : "microphone";
     say("error",(err.name==="NotAllowedError" ? "Access to your "+device+" is turned off. Allow access in your browser and try again." :
@@ -1026,7 +1092,7 @@ on("start",async()=>{
 window.addEventListener("beforeunload", e=>{
   if (nowRecording || sending || files.audio || files.video || byId("words").value.trim()) { e.preventDefault(); e.returnValue=""; }
 });
-window.addEventListener("pagehide",()=>{opening++;stopRecording();releaseDevices();});
+window.addEventListener("pagehide",()=>{opening++;stopRecording("interrupted");releaseDevices();});
 on("save",()=>{
   if (!files[kind]) return;
   const a=document.createElement("a");
@@ -1526,12 +1592,14 @@ function submissionText(){
     "Clinical setting: "+(input("setting")||"Unspecified"),
     "",
     "RESPONSE",
-    kind==="text"?input("words"):"Recording attached."
+    kind==="text"?input("words"):"See separate "+kind+" recording."
   ];
   return lines.join("\n");
 }
 function alternative(){
-  const message=kind==="text"?"Copy the response details below and paste them into an email to Peter.":"Save your recording and attach it to an email to Peter. Copy your response details into the email too.";
+  const message=kind==="text" ? "Copy your response details below and paste them into an email to Peter." :
+    files[kind].size>15*1024*1024 ? "Save a copy of your recording before leaving this page. If you need help sending this large file, email Peter with your response details." :
+    "Save your recording and attach it to an email to Peter. Copy your response details into the email too.";
   say("alternativeHelp",message+" The project address is "+mailbox+".");
   show("alternative"); show("saveAgain",kind!=="text");
 }
@@ -1540,9 +1608,12 @@ on("copy",async()=>{
   try{await navigator.clipboard.writeText(txt);say("copyStatus","Copied. Paste your response details into your email.");}
   catch{show("copyArea");byId("copyArea").value=txt;byId("copyArea").select();say("copyStatus","Copy this selected text and paste it into your email.");}
 });
-on("saveAgain",()=>byId("save").click());
+on("saveAgain",()=>{
+  byId("save").click();
+  say("copyStatus","Look for your recording in Downloads.");
+});
 function complete(id){
-  say("thanksNote","Your reply was sent to Peter Grace.");
+  say("thanksNote","The project has received your reply.");
   say("reference","Your reference is "+id.slice(0,8)+".");
   byId("back").disabled=false;
   sending=false;
@@ -1555,6 +1626,78 @@ function complete(id){
   for(const name of ["summaryPractice","summaryPermission","summaryText","fileLabel"])say(name);
   files.audio=files.video=null;dirty();kind="text";
 }
+// The upload starts only after the contributor presses Send. Only the current
+// slice is encoded. Drive's session URL and access token stay on the server.
+const chunkBytes=4*1024*1024;
+const receiptLifetime=24*60*60*1000;
+function keepUploadAwake(){
+  let active=true, pending=false, held;
+  async function request(){
+    if(document.hidden || pending || (held&&!held.released) || !navigator.wakeLock)return;
+    pending=true;
+    try {
+      held=await navigator.wakeLock.request("screen");
+      if(!active)await held.release();
+    } catch {} finally {pending=false;}
+  }
+  document.addEventListener("visibilitychange",request);
+  request();
+  return ()=>{
+    active=false;
+    document.removeEventListener("visibilitychange",request);
+    if(held)held.release().catch(()=>{});
+  };
+}
+async function sendPart(payload){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),120000);
+  try {
+    const res=await fetch(INBOX_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},credentials:"omit",
+      redirect:"follow",signal:controller.signal,body:JSON.stringify(payload)});
+    if(!res.ok)return null;
+    return await res.json();
+  } catch {return null;}
+  finally {clearTimeout(timeout);}
+}
+async function transfer(begin,file){
+  const {id,size}=begin;
+  const status={action:"status",id};
+  let request=begin, highWater=0, retries=0;
+  const retry=async()=>{
+    if(++retries>4)return false;
+    say("sendNotice","Reconnecting… Please keep this page open.");
+    await new Promise(resolve=>setTimeout(resolve,1000*2**(retries-1)+Math.random()*1000));
+    return true;
+  };
+  // Bound both consecutive stalls and total requests, including partial writes.
+  const maxRequests=12+4*Math.ceil(size/chunkBytes);
+  for(let n=0;n<maxRequests;n++){
+    const data=await sendPart(request);
+    if(data?.expired)return {expired:true};
+    if(data?.ok===false && !data.retryable)return {error:data.error};
+    if(!data || data.ok===false){
+      if(!await retry())return {};
+      // A lost acknowledgement can mean that Drive already saved this chunk.
+      // Ask for the first missing byte before reading or sending any more.
+      if(request.action==="chunk")request=status;
+      continue;
+    }
+    if(data.ok!==true || data.id!==id)return {};
+    if(data.done===true)return {done:true};
+    const offset=data.offset;
+    if(!file || data.done!==false || !Number.isSafeInteger(offset) || offset<0 || offset>size)return {};
+    if(offset>highWater){highWater=offset;retries=0;}
+    else if((request.action==="chunk" || offset===size) && !await retry())return {};
+    if(offset===size){
+      say("sendNotice","Checking your recording… Please keep this page open.");
+      request=status;
+      continue;
+    }
+    say("sendNotice",Math.floor(100*offset/size)+"% uploaded. Please keep this page open.");
+    request={action:"chunk",id,offset,file:await readFile(file.slice(offset,offset+chunkBytes))};
+  }
+  return {};
+}
 on("submit",async()=>{
   if(position!==6 || sending || !permission())return;
   if(permission()==="named" && !input("creditName")){
@@ -1563,34 +1706,47 @@ on("submit",async()=>{
   }
   if(!byId("address").reportValidity())return;
   const file=files[kind];
-  const message=submissionText();
+  const previous=receipts[kind];
+  const message=previous?.begin.message || submissionText();
   if ((file && file.size>mediaLimit) || message.length>40000) {
-    say("sendError","This response is too large to send through the website. You can email it instead.");
+    say("sendError","This response is too large to send through the website.");
     alternative();byId("sendError").scrollIntoView({block:"center"});return;
   }
-  const id = receipts[kind] ||= Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,"0")).join("");
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),90000);
+  if(previous && Date.now()-previous.created>=receiptLifetime){
+    delete receipts[kind];
+    say("sendError","The previous attempt has expired. Select Send response again to start a new upload.");
+    alternative();byId("sendError").scrollIntoView({block:"center"});return;
+  }
+  // Input changes clear receipts. Otherwise retry the exact original request,
+  // including its submission time, so the server can recognise a lost response.
+  const {begin}=receipts[kind] ||= {created:Date.now(),begin:{
+    action:"begin",id:Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,"0")).join(""),
+    kind,website:byId("website").value,email:input("address"),message,
+    mime:file?contentType(file):"",size:file?.size||0
+  }};
+  const allowSleep=keepUploadAwake();
+  const interrupted=file ? "We couldn’t confirm delivery. Keep this page open. To resume, select Send response again within 24 hours of your first attempt." :
+    "We couldn’t confirm delivery. Your response is still here. Try again or use email below.";
   try {
     sending=true;byId("back").disabled=true;byId("finalCheck").inert=true;
     say("sendError");say("sendNotice","Sending your response. Please keep this page open…");
-    show("alternative",false);
+    show("alternative",false);show("copyArea",false);say("copyStatus");
     say("submit","Sending…");
-    const payload={id,kind,website:byId("website").value,email:input("address"),message,
-      file:file?await readFile(file):"",mime:file?contentType(file):""};
-    const res=await fetch(INBOX_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},credentials:"omit",
-      redirect:"follow",signal:controller.signal,body:JSON.stringify(payload)});
-    const data=await res.json();
-    if(!res.ok || data.ok!==true || data.id!==id){
-      say("sendError",data.error||"We couldn’t confirm delivery. Your response is still here.");
-      alternative();return;
+    byId("sendNotice").scrollIntoView({block:"nearest"});
+    const result=await transfer(begin,file);
+    if(result.done){complete(begin.id);return;}
+    if(result.expired){
+      delete receipts[kind];
+      say("sendError","The previous attempt has expired. Select Send response again to start a new upload.");
+    } else {
+      say("sendError",result.error||interrupted);
     }
-    complete(id);
+    alternative();
   } catch {
-    say("sendError","We couldn’t confirm delivery. Your response is still here. Try again or use email below.");
+    say("sendError",interrupted);
     alternative();
   } finally {
-    clearTimeout(timeout);sending=false;byId("back").disabled=false;byId("finalCheck").inert=false;
+    allowSleep();sending=false;byId("back").disabled=false;byId("finalCheck").inert=false;
     say("sendNotice");say("submit","Send response");
     if(byId("sendError").textContent)byId("sendError").scrollIntoView({block:"center"});
   }
