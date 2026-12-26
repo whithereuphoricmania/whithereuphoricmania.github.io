@@ -522,6 +522,14 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
 .film-next button{border:1px solid #e4c08b9c;background:#1f19134a;color:#f6dfbb;box-shadow:none}
 .film-next button:hover,.film-next button:focus-visible{border-color:var(--gold);background:#372817;color:#ffefda}
 .film #frame{min-height:200px}
+#clipTools{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;min-height:4.6rem}
+#clipPause{padding:.72em 1em;min-width:7rem;border-color:#d7b381b0;color:var(--gold)}
+#clipCounter{font:500 1.18rem/1.45 "Segoe UI",Arial,sans-serif;color:#f5eddf;font-variant-numeric:tabular-nums}
+#clipSound{color:#f2d5a9;padding:0;width:50px;height:50px;border:1px solid #e1c49461}
+#clipSound:hover{background:#ffe3c217}
+#clipSound .muted,#clipSound.silent .waves{display:none}
+#clipSound.silent .muted{display:block}
+@media(max-width:840px){#clipTools{justify-content:center;gap:.65rem}#clipPause{font-size:1.14rem;min-width:6rem}#clipCounter{font-size:1.08rem}}
 .film.after-clip .film-grid{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
 .after-clip .opening h1{margin-inline:auto}
 .after-clip .invitation{max-width:46ch;margin:auto;text-wrap:balance}
@@ -582,6 +590,13 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
         <p class="eyebrow">An oral history project</p>
         <h1 tabindex="-1">Has Mania <em>Changed?</em></h1>
         <p class="invitation" id="filmInvite" aria-live="polite">Watch Dr Dunner’s two-minute exchange with Dr Joseph Goldberg, then share what you remember from your own practice.</p>
+        <div id="clipTools" role="group" aria-label="Interview playback" hidden>
+          <button type="button" id="clipPause" class="secondary">Pause</button>
+          <span id="clipCounter" aria-label="Time within the excerpt">0:00 / 2:08</span>
+          <button type="button" id="clipSound" aria-label="Mute sound" title="Mute sound">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="muted" d="m16 9 6 6m-6 0 6-6"/></svg>
+          </button>
+        </div>
         <div class="film-next">
           <button class="primary" id="continueFilm" data-next>Continue to your response<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
         </div>
@@ -1043,13 +1058,97 @@ const reviewPerm = ()=>permission()==="private" ? "Your response is for Peter al
   "Your response may appear under your name, including any submitted recording. Others may copy public material.";
 
 on("moreInfo",()=>info(true));
-const clipSource="https://www.youtube-nocookie.com/embed/YMgJVgCWy_4?start=1452&end=1580&rel=0&playsinline=1&enablejsapi=1";
+const clipSource="https://www.youtube-nocookie.com/embed/YMgJVgCWy_4?start=1452&end=1580&controls=0&disablekb=1&fs=0&rel=0&playsinline=1&enablejsapi=1";
 const clipOrigin=new URL(clipSource).origin;
+const clipURL=new URL(clipSource);
+const clipStart=Number(clipURL.searchParams.get("start"))||1452;
+const clipEnd=Number(clipURL.searchParams.get("end"))||1580;
+const clipLength=clipEnd-clipStart;
 let currentClip=null, clipTimer, watched=false;
 const invitation=byId("filmInvite");
 const watchCopy=invitation.textContent;
+let lastGood=clipStart, lastSeen=0, running=false, rate=1, silenced=false;
+let seekingUntil=0, recovery=0, resumeAfterSeek=false, startedAt=0;
+function tellClip(func,...args){
+  if(!currentClip||clipOrigin==="null")return;
+  currentClip.contentWindow?.postMessage(JSON.stringify({event:"command",func,args,id:"oralHistory",channel:"widget"}),clipOrigin);
+}
+function clipTime(s){
+  s=Math.max(0,Math.min(clipLength,Math.floor(s)));
+  return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+}
+function playbackControls(){
+  if(!currentClip||!watched)return;
+  show("filmInvite",false);show("clipTools");
+  const text=running?"Pause":"Resume";
+  if(byId("clipPause").textContent!==text)say("clipPause",text);
+  const counter=clipTime(lastGood-clipStart)+" / "+clipTime(clipLength);
+  if(byId("clipCounter").textContent!==counter)say("clipCounter",counter);
+  const soundButton=byId("clipSound"),label=silenced?"Turn sound on":"Mute sound";
+  if(soundButton.title!==label){
+    soundButton.title=label;soundButton.setAttribute("aria-label",label);
+    soundButton.classList.toggle("silent",silenced);
+  }
+}
+on("clipPause",()=>tellClip(running?"pauseVideo":"playVideo"));
+on("clipSound",()=>{tellClip(silenced?"unMute":"mute");silenced=!silenced;playbackControls();});
+function restorePosition(now){
+  if(seekingUntil>now)return;
+  if(!recovery)resumeAfterSeek=running;
+  if(++recovery>2){afterClip(true);return;}
+  seekingUntil=now+1200;
+  if(recovery===1){
+    tellClip("seekTo",lastGood,true);
+    tellClip(resumeAfterSeek?"playVideo":"pauseVideo");
+  }else{
+    tellClip(resumeAfterSeek?"loadVideoById":"cueVideoById",{
+      videoId:clipURL.pathname.split("/").pop(),startSeconds:lastGood,endSeconds:clipEnd
+    });
+  }
+}
+function handlePlayback(state,data){
+  const now=performance.now();
+  if(data?.duration>0&&data.duration<clipEnd-2)return;
+  if(data?.videoData?.video_id&&data.videoData.video_id!==clipURL.pathname.split("/").pop())return;
+  if(typeof data?.muted==="boolean")silenced=data.muted;
+  if(Number.isFinite(data?.playbackRate)&&data.playbackRate>0)rate=data.playbackRate;
+  if(state===1&&!watched){
+    watched=true;lastSeen=startedAt=now;
+    clearInterval(clipTimer);
+  }
+  if(!watched)return;
+  if(state===0){
+    if(lastGood>=clipEnd-2 || (running&&lastGood+(now-lastSeen)*rate/1000>=clipEnd-.65))afterClip();
+    else restorePosition(now);
+    return;
+  }
+  if(state===1||state===2){
+    if(state===1&&!running)lastSeen=now;
+    running=state===1;
+  }
+  const t=data?.currentTime;
+  if(Number.isFinite(t)){
+    // The player can report zero before it has cued the start of the excerpt.
+    if(t===0&&now-startedAt<2200&&lastGood===clipStart)return;
+    const travel=running?Math.max(0,(now-lastSeen)/1000)*rate:0;
+    // A seek can cancel YouTube's end point. Guard both ends and the last
+    // observed playback position, including when the browser is paused.
+    if(t<clipStart-.35||t<lastGood-.9||t>lastGood+travel+1.65){
+      restorePosition(now);playbackControls();return;
+    }
+    if(t>=clipEnd-.05){afterClip();return;}
+    if(recovery&&!resumeAfterSeek&&running)tellClip("pauseVideo");
+    recovery=seekingUntil=0;
+    lastGood=Math.max(clipStart,t);lastSeen=now;
+  }
+  playbackControls();
+}
 function clearClip(){
   clearInterval(clipTimer);
+  running=watched=silenced=false;
+  lastGood=clipStart;rate=1;
+  lastSeen=startedAt=recovery=seekingUntil=0;
+  show("clipTools",false);show("filmInvite");
   currentClip=null;
   byId("frame").replaceChildren();
 }
@@ -1061,7 +1160,7 @@ function resetFilm(){
 }
 function afterClip(failed=false){
   if(position!==1||!currentClip)return;
-  const hadFocus=document.activeElement===currentClip;
+  const hadFocus=document.activeElement===currentClip||byId("clipTools").contains(document.activeElement);
   clearClip();
   watched=!failed;
   if(inIntro)endIntro();
@@ -1081,7 +1180,7 @@ function film(replay=false){
   const frame=document.createElement("iframe");
   currentClip=frame;
   frame.title="David Dunner and Joseph Goldberg on mania, Psychiatric Times, 24:12 to 26:20";
-  frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";
+  frame.allow="autoplay; encrypted-media";
   frame.referrerPolicy="strict-origin-when-cross-origin";
   const url=new URL(clipSource);
   if(url.protocol==="https:"){
@@ -1112,8 +1211,7 @@ window.addEventListener("message",e=>{
   if(msg.event==="onError"){afterClip(true);return;}
   const data=msg.event==="infoDelivery"||msg.event==="initialDelivery"?msg.info:null;
   const state=msg.event==="onStateChange"?msg.info:data?.playerState;
-  if(state===1){watched=true;clearInterval(clipTimer);}
-  if(watched&&(state===0||(data?.currentTime>=1579.95&&data.currentTime<1583)))afterClip();
+  handlePlayback(state,data);
 });
 on("replayClip",()=>{watched=false;film(true);currentClip.focus();});
 
