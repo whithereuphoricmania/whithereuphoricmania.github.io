@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Peter Grace invites psychiatrists to share what they remember of mania and hypomania in this independent oral history project.">
+<title>About the project · Has Mania Changed?</title>
+<style>
+:root{--ink:#f9f4ec;--gold:#edc893;--muted:#d1cac1;--rule:#d7b38152;--zoom:1;
+  color-scheme:dark;background:#080705;color:var(--ink);font:calc(100% * var(--zoom))/1.58 "Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body,h1,h2,p,ol,ul,figure,blockquote{margin:0}
+body{min-height:100vh;display:flex;flex-direction:column;overflow-wrap:anywhere;
+  font-size:1.24rem;padding-inline:clamp(1rem,5vw,5rem)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 67% 64% at 13% 10%,#693e232f,transparent),
+  radial-gradient(ellipse at 95% 112%,#24170f,transparent 57%),#070605}
+h1,h2,.brand,blockquote,.prompts{font-family:Georgia,"Times New Roman",serif;font-weight:400;
+  line-height:1.12;letter-spacing:-.036em}
+h1,h2,blockquote{text-wrap:balance}
+h1{font-size:clamp(2.55rem,calc(6vw * var(--zoom)),5.65rem);max-width:20ch;margin-inline:auto;line-height:1.04}
+h2{font-size:clamp(2rem,calc(3.8vw * var(--zoom)),3rem);margin-bottom:1.18rem}
+em{font-weight:400;color:var(--gold)}
+a,button{color:var(--gold);font:inherit;cursor:pointer;touch-action:manipulation;
+  text-decoration-thickness:1px;text-underline-offset:.23em}
+a:hover,button:hover:not(:disabled){color:#ffebce}
+button{background:transparent;border:0;min-height:48px}
+:focus-visible{outline:3px solid #ffdeae;outline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body>header{width:min(100%,85rem);margin-inline:auto;display:flex;flex-wrap:wrap;align-items:center;
+  justify-content:space-between;gap:.4rem;padding-block:clamp(.7rem,2.5vh,1.65rem)}
+.brand{color:var(--ink);text-decoration:none;font-size:clamp(1.45rem,2.5vw,2.08rem);padding:.48rem 0}
+.sizes{display:flex;align-items:center;margin-left:auto}
+.sizes button{width:48px;border-radius:50%;font-size:1.12rem;color:var(--muted)}
+.sizes button+button{font-size:1.35rem}
+.sizes button:disabled{opacity:.48;cursor:default}
+.sizes button:hover:not(:disabled){background:#fff1da12}
+main{width:min(100%,65rem);margin-inline:auto;flex:1}
+.prologue{text-align:center;padding-block:clamp(2rem,7vh,6rem) clamp(2.3rem,6vh,5rem)}
+.eyebrow,.signature,figcaption{font-weight:600;font-size:1rem;color:var(--gold);
+  letter-spacing:.15em;text-transform:uppercase;line-height:1.6;text-wrap:balance}
+.eyebrow{margin-bottom:1.35rem}
+.eyebrow::before,.eyebrow::after{content:"";display:inline-block;vertical-align:middle;
+  width:clamp(1.2rem,5vw,4rem);height:1px;background:linear-gradient(90deg,transparent,#c59355);margin-right:1.2rem}
+.eyebrow::after{margin:0 0 0 1.2rem;transform:rotate(180deg)}
+.lead{font:400 clamp(1.42rem,calc(2.1vw * var(--zoom)),1.87rem)/1.48 Georgia,"Times New Roman",serif;
+  max-width:46ch;margin:1.6rem auto 0;color:#e6dcd0;letter-spacing:-.008em;text-wrap:pretty}
+.signature,figcaption{margin-top:1.25rem;font-size:1.06rem;letter-spacing:.11em}
+section{max-width:44rem;margin:auto;border-top:1px solid var(--rule);padding-block:clamp(2.25rem,5vw,3.5rem)}
+section p{color:#e7e1d9;text-wrap:pretty}
+section p+p,ul+p,.prompts+p{margin-top:1.12em}
+strong{color:var(--ink);font-weight:650}
+figure{margin:2.1rem auto;text-align:center;padding:1rem 0}
+blockquote{font-size:clamp(2rem,calc(3.8vw * var(--zoom)),3.3rem)}
+ul,.prompts{padding-inline-start:1.48em;margin-top:1.15em}
+li+li{margin-top:.75em}
+li::marker{color:var(--gold)}
+.prompts{font-size:clamp(1.42rem,calc(2.05vw * var(--zoom)),1.72rem);line-height:1.38;letter-spacing:-.01em}
+.prompts li{padding-left:.3em;text-wrap:pretty}
+.prompts li::marker{font-variant-numeric:tabular-nums}
+.actions,footer nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.65rem 1.8rem}
+.actions{margin-block:1.9rem}
+.actions:last-child{margin-bottom:0}
+.actions a,footer a{display:inline-flex;align-items:center;min-height:48px;line-height:1.35;text-align:center}
+.primary{font-weight:600;color:#221607;text-decoration:none;padding:.74em 1.5em;
+  background:linear-gradient(160deg,#f5dbaf,#e7bc7f);border-radius:3em;min-height:3.1rem;
+  box-shadow:inset 0 1px 1px #fff6,0 8px 30px #0004}
+.primary:hover{color:#221607;background:#ffe1b1}
+footer{width:min(100%,85rem);margin-inline:auto;border-top:1px solid var(--rule);padding-block:1rem 1.4rem}
+footer nav{gap:.25rem 1.6rem;font-size:1.1rem}
+footer a{color:var(--muted)}
+footer a[aria-current]{color:var(--gold);text-decoration:none}
+@media(max-width:43rem){
+  .eyebrow::after,.eyebrow::before{display:none}
+  .eyebrow{letter-spacing:.115em}
+  body{font-size:1.15rem}
+  .primary{padding-inline:1.1em}
+}
+@media(forced-colors:active){a,button{outline:1px solid currentColor}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">Has Mania <em>Changed?</em></a>
+  <div class="sizes" role="group" aria-label="Text size" id="sizes" hidden>
+    <button id="smaller" aria-label="Decrease text size" title="Decrease text size">A−</button>
+    <button id="larger" aria-label="Increase text size" title="Increase text size">A+</button>
+    <span class="sr" id="scale" role="status"></span>
+  </div>
+</header>
+<main>
+    <header class="prologue">
+      <p class="eyebrow">About the project</p>
+      <h1>What did mania look like <em>when you began?</em></h1>
+      <p class="lead">I’m Peter Grace. For this independent oral history, I’m asking practising and retired psychiatrists to recall their earliest encounters with mania and compare them with what they saw later in their careers.</p>
+    </header>
+    <section>
+      <h2>Where the question began</h2>
+      <p>In an interview with Dr Joseph Goldberg, Dr David Dunner recalled the striking grandiosity and expansiveness of some of the patients he saw early in his career. One remark stayed with me.</p>
+      <figure>
+        <blockquote cite="https://www.youtube.com/watch?v=YMgJVgCWy_4&amp;t=1452s">“Mania has changed so it’s more <em>irritable and paranoid.</em>”</blockquote>
+        <figcaption>David L. Dunner, MD</figcaption>
+      </figure>
+      <p><a href="https://www.youtube.com/watch?v=YMgJVgCWy_4&amp;t=1452s">Watch the exchange on YouTube</a> from 24:12 to 26:20.</p>
+      <p>It made me wonder about the patients whose most striking feature was sheer elation. Did psychiatrists see that kind of mania more often in the past? I’d like to hear from people who can draw on decades of practice while we still have the chance to ask them.</p>
+    </section>
+    <section>
+      <h2>Five prompts, one recollection</h2>
+      <p>If one of these questions brings a memory back, start there. Tell the story in your own way. There’s no need to answer all five.</p>
+      <ol class="prompts">
+        <li>Has predominantly euphoric mania become less common?</li>
+        <li>Have you seen paranoia more often during mania?</li>
+        <li>Has irritable or dysphoric mania become more common?</li>
+        <li>Have mixed states become more common in your experience?</li>
+        <li>Have you seen more “dark” hypomania, with increased energy alongside irritability or dysphoria?</li>
+      </ol>
+      <p>If you noticed a change, when did it first strike you? A detail about the ward or clinic where you worked might help someone picture what you saw. If your experience differed from Dunner’s, I’d like to hear that too.</p>
+    </section>
+    <section>
+      <h2>What can memory tell us?</h2>
+      <p>I deliberately begin with Dunner’s observation. Hearing it may bring particular memories to the fore, and people choose for themselves whether to respond.</p>
+      <p>Each account tells us what one person remembers seeing, in a particular place and time. Together, the accounts may suggest questions worth investigating. They cannot establish how common a presentation was across the population, whether its frequency changed or what caused a change.</p>
+      <p>The archive records clinical history. It offers no medical advice.</p>
+    </section>
+    <section>
+      <h2>Adding your voice</h2>
+      <p>You can write, record your voice or make a video. Please leave out anything that could identify a patient. You choose how I may share your contribution.</p>
+      <div class="actions">
+        <a class="primary" href="/">Share your recollection</a>
+        <a href="/archive.html">View the collection</a>
+      </div>
+      <p>I want everyone to have free access to this history. If you would like to help preserve or exhibit it, read <a href="/licensing.html">how the archive is shared</a>.</p>
+      <p>For questions, corrections or withdrawal requests, email me at <a href="mailto:whithereuphoricmania@gmail.com">whithereuphoricmania@gmail.com</a>.</p>
+    </section>
+</main>
+<footer>
+  <nav aria-label="Project pages">
+    <a href="/">Contribute</a>
+    <a href="/archive.html">The collection</a>
+    <a href="/about.html" aria-current="page">About the project</a>
+    <a href="/licensing.html">Licensing and sharing</a>
+  </nav>
+</footer>
+<script>
+"use strict";
+const get=id=>document.getElementById(id);
+let scale=0;
+try{scale=Number(localStorage.getItem("hm-text"))||0;}catch{}
+function resize(size){
+  scale=Math.min(3,Math.max(0,Math.round(size)));
+  document.documentElement.style.setProperty("--zoom",1+.15*scale);
+  get("smaller").disabled=scale===0;
+  get("larger").disabled=scale===3;
+  get("scale").textContent="Text size "+(100+15*scale)+"%";
+  try{localStorage.setItem("hm-text",String(scale));}catch{}
+}
+resize(scale);
+get("sizes").hidden=false;
+get("smaller").onclick=()=>resize(scale-1);
+get("larger").onclick=()=>resize(scale+1);
+</script>
+</body>
+</html>

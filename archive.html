@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>The collection · Has Mania Changed?</title>
+<style>
+:root{--ink:#f9f4ec;--gold:#edc893;--muted:#d1cac1;--rule:#d7b38152;--zoom:1;
+  color-scheme:dark;background:#080705;color:var(--ink);font:calc(100% * var(--zoom))/1.5 "Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden],:empty:is(.context,.excerpt,.prose,.date){display:none!important}
+body,h1,p,ol{margin:0}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-wrap:anywhere;
+  font-size:1.25rem;padding-inline:clamp(1rem,5vw,5rem)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 67% 64% at 13% 10%,#693e232f,transparent),
+  radial-gradient(ellipse at 95% 112%,#24170f,transparent 57%),#070605}
+h1,.brand,.name{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.036em;line-height:1.08}
+h1{font-size:clamp(2.35rem,calc(6vw * var(--zoom)),5.5rem);text-wrap:balance}
+h1:focus{outline:none}
+em{font-weight:400;color:var(--gold)}
+a,button{color:var(--gold);font:inherit;cursor:pointer;touch-action:manipulation;text-underline-offset:.24em;
+  text-decoration-thickness:1px;min-height:48px;display:inline-flex;align-items:center;justify-content:center}
+button{background:transparent;border:0}
+a:hover,button:hover:not(:disabled){color:#ffebce}
+:focus-visible{outline:3px solid #ffdeae;outline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body>header{width:min(100%,85rem);margin-inline:auto;display:flex;flex-wrap:wrap;align-items:center;
+  justify-content:space-between;gap:.4rem;padding-block:clamp(.7rem,2.5vh,1.65rem)}
+.brand{display:block;color:var(--ink);text-decoration:none;font-size:clamp(1.45rem,2.5vw,2.08rem);min-height:0;padding:.48rem 0}
+.sizes{display:flex;align-items:center;margin-left:auto}
+.sizes button{width:48px;border-radius:50%;font-size:1.12rem;color:var(--muted)}
+.sizes button+button{font-size:1.35rem}
+.sizes button:disabled{opacity:.48;cursor:default}
+.sizes button:hover:not(:disabled){background:#fff1da12}
+main{width:min(100%,61rem);margin-inline:auto;flex:1;display:flex;flex-direction:column;padding-bottom:clamp(2rem,9vh,7rem)}
+.eyebrow{color:var(--gold);font-weight:600;text-transform:uppercase;letter-spacing:.17em;font-size:1rem;
+  line-height:1.6;margin-bottom:1.1rem;text-wrap:balance}
+.centre{text-align:center;margin-block:auto;padding-block:clamp(2rem,5vh,5rem)}
+.centre h1{max-width:19ch;margin-inline:auto}
+.centre .eyebrow::before,.centre .eyebrow::after{content:"";display:inline-block;vertical-align:middle;
+  width:clamp(1.2rem,5vw,4rem);height:1px;background:linear-gradient(90deg,transparent,#c59355);margin-right:1.2rem}
+.centre .eyebrow::after{margin:0 0 0 1.2rem;transform:rotate(180deg)}
+.introduction{max-width:48ch;margin:1.15rem auto 0;color:var(--muted);font-size:1.28rem;text-wrap:pretty}
+.primary{font-weight:600;color:#221607;text-decoration:none;padding:.74em 1.5em;line-height:1.3;
+  background:linear-gradient(160deg,#f5dbaf,#e7bc7f);border-radius:3em;min-height:3.1rem;margin-top:2rem;
+  box-shadow:inset 0 1px 1px #fff6,0 8px 30px #0004}
+.primary:hover:not(:disabled){color:#221607;background:#ffe1b1}
+#archive .centre{padding-block:clamp(2rem,6vh,5rem)}
+ol{list-style:none;padding:0;border-top:1px solid var(--rule)}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.55rem 2rem;width:100%;
+  padding:clamp(1.2rem,3vh,2rem) .45rem;border-bottom:1px solid var(--rule);text-decoration:none;color:var(--ink)}
+.entry:hover,.entry:focus-visible{background:linear-gradient(90deg,transparent,#ffe0ac0a,transparent)}
+.name{font-size:clamp(1.8rem,calc(3vw * var(--zoom)),2.55rem)}
+.context,.excerpt,.date{color:var(--muted);font-size:1.13rem;line-height:1.48}
+.entry .context,.entry .excerpt{grid-column:1}
+.excerpt{color:var(--ink);text-wrap:pretty}
+.action{display:flex;align-items:center;gap:.7em;justify-self:end;grid-column:2;grid-row:1 / span 3;
+  color:var(--gold);font-weight:600;font-size:1.18rem}
+.action::after,.back::before{content:"";width:.46em;height:.46em;flex:none;
+  border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg)}
+.back::before{transform:rotate(-135deg)}
+.back{gap:.5em;text-decoration:none;padding:.3rem;margin-bottom:clamp(1.6rem,4vh,3.2rem)}
+.back:hover,.action:hover{text-decoration:underline}
+.end{text-align:center;padding-top:2rem}
+article{width:min(100%,51rem);margin-inline:auto}
+article h1{font-size:clamp(2.35rem,calc(5vw * var(--zoom)),4.5rem)}
+article .eyebrow{margin-bottom:.65rem}
+article .context{margin-top:1.1rem;font-size:1.2rem}
+article header{border-bottom:1px solid var(--rule);padding-bottom:1.75rem}
+.prose{white-space:pre-wrap;font:400 clamp(1.45rem,calc(2vw * var(--zoom)),1.72rem)/1.58 Georgia,"Times New Roman",serif;
+  margin-top:1.65rem;text-wrap:pretty}
+.date{margin-top:1.75rem}
+.credit{font-size:1.13rem;color:var(--muted);margin-top:.35rem}
+.credit a{display:inline;min-height:0}
+.reference,.footlinks{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem 1.55rem;font-size:1.1rem}
+.reference{margin-top:.4rem}
+.footlinks{justify-content:center;border-top:1px solid var(--rule);padding:1rem 0 1.35rem}
+.footlinks a{color:var(--muted)}
+#player{margin-top:1.8rem;text-align:center}
+#player a{font-size:1.12rem;padding:.75rem 0}
+iframe{display:block;border:0;width:100%;aspect-ratio:16/9;min-height:220px;background:#070707}
+.audio iframe{aspect-ratio:auto;height:15rem}
+article footer{border-top:1px solid var(--rule);margin-top:2rem;padding-top:1.3rem}
+article footer .back{margin-bottom:0}
+@media(max-width:43rem){
+  .centre .eyebrow::after,.centre .eyebrow::before{display:none}
+  .entry{display:flex;flex-direction:column;align-items:flex-start;padding-inline:0}
+  .action{margin-top:.25rem}
+  .eyebrow{letter-spacing:.115em}
+  .introduction{font-size:1.17rem}
+}
+@media(forced-colors:active){a,button{outline:1px solid currentColor}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">Has Mania <em>Changed?</em></a>
+  <div class="sizes" role="group" aria-label="Text size" id="sizes" hidden>
+    <button id="smaller" aria-label="Decrease text size" title="Decrease text size">A−</button>
+    <button id="larger" aria-label="Increase text size" title="Increase text size">A+</button>
+    <span class="sr" id="scale" role="status"></span>
+  </div>
+</header>
+<main>
+  <section id="state" class="centre" hidden>
+    <p class="eyebrow">An oral history project</p>
+    <h1 tabindex="-1" id="stateTitle"></h1>
+    <p class="introduction" id="explanation" hidden></p>
+    <button class="primary" id="retry" hidden>Try again</button>
+    <a class="primary" id="invite" href="/" hidden>Share your recollection</a>
+    <a class="primary" id="return" href="#" hidden>View the collection</a>
+  </section>
+  <section id="archive" hidden>
+    <header class="centre">
+      <p class="eyebrow">An oral history project</p>
+      <h1 tabindex="-1">The <em>collection</em></h1>
+      <p class="introduction">Psychiatrists recall how mania and hypomania presented over the course of their careers.</p>
+    </header>
+    <ol id="entries" aria-label="Published recollections"></ol>
+    <div class="end"><a href="/">Share your recollection</a></div>
+  </section>
+  <article id="detail" hidden>
+    <a class="back" href="#">The collection</a>
+    <header>
+      <p class="eyebrow" id="format"></p>
+      <h1 tabindex="-1" id="author" dir="auto"></h1>
+      <p class="context" id="context"></p>
+    </header>
+    <div id="player" hidden></div>
+    <div class="prose" dir="auto" id="words"></div>
+    <p class="date" id="date"></p>
+    <p class="credit" id="licence"></p>
+    <div class="reference">
+      <a id="permalink">Link to this recollection</a>
+      <a href="/licensing.html">How to credit and reuse this entry</a>
+    </div>
+    <footer><a class="back" href="#">The collection</a></footer>
+  </article>
+  <p class="sr" id="status" role="status"></p>
+  <noscript><div class="centre"><h1>The collection</h1><p class="introduction">Please turn on JavaScript to view the collection.</p><a class="primary" href="/">Return to the project</a></div></noscript>
+</main>
+<footer>
+  <nav class="footlinks" aria-label="About the archive">
+    <a href="/">Contribute</a>
+    <a href="/about.html">About the project</a>
+    <a href="/licensing.html">Licensing and sharing</a>
+  </nav>
+</footer>
+<script>
+"use strict";
+const feed="";
+const get=id=>document.getElementById(id);
+const items=new Map();
+let previous="", ready=false, loaded=false, loading=false, scale=0;
+try{scale=Number(localStorage.getItem("hm-text"))||0;}catch{}
+function resize(size){
+  scale=Math.min(3,Math.max(0,Math.round(size)));
+  document.documentElement.style.setProperty("--zoom",1+.15*scale);
+  get("smaller").disabled=scale===0;
+  get("larger").disabled=scale===3;
+  get("scale").textContent="Text size "+(100+scale*15)+"%";
+  try{localStorage.setItem("hm-text",String(scale));}catch{}
+}
+resize(scale);
+get("sizes").hidden=false;
+get("smaller").onclick=()=>resize(scale-1);
+get("larger").onclick=()=>resize(scale+1);
+const value=x=>typeof x==="string"?x.trim():"";
+function entry(raw){
+  if(!raw || !/^[a-zA-Z0-9_-]{1,150}$/.test(value(raw.id)) || !["text","audio","video"].includes(raw.format))return;
+  const person=value(raw.name);
+  const text=value(raw.text);
+  // Unnamed entries are published as written excerpts only.
+  const media=person && raw.format!=="text" && /^[a-zA-Z0-9_-]+$/.test(value(raw.media))?value(raw.media):"";
+  const resourceKey=media && /^[a-zA-Z0-9_-]+$/.test(value(raw.resourceKey))?value(raw.resourceKey):"";
+  if(!media&&!text)return;
+  const practice=[raw.year,raw.place,raw.setting].map(value).filter(Boolean).join(" · ");
+  const date=new Date(value(raw.published));
+  return {
+    id:value(raw.id),name:person||"Unnamed contributor",text,media,resourceKey,
+    licence:person&&raw.licence==="CC BY-NC-ND 4.0"?"CC BY-NC-ND 4.0":person?"Published by permission. Copyright stays with the contributor.":"Published by permission.",
+    context:practice?"Early practice · "+practice:"",
+    date:Number.isFinite(date.getTime())?"Published "+date.toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"}):"",
+    format:media?raw.format:"text",
+    label:media?(raw.format==="video"?"Video":"Audio"):(person?"Written recollection":"Written excerpt"),
+    action:media?(raw.format==="video"?"Watch":"Listen"):(person?"Read":"Read excerpt")
+  };
+}
+function line(css,text){
+  const span=document.createElement("span");
+  span.className=css;
+  span.dir="auto";
+  span.textContent=text;
+  return span;
+}
+function listItem(item){
+  const li=document.createElement("li"),link=document.createElement("a");
+  link.className="entry";
+  link.href="#"+item.id;
+  link.append(line("name",item.name));
+  if(item.context)link.append(line("context",item.context));
+  if(item.text){
+    const short=item.text.replace(/\s+/g," ");
+    const preview=short.length>125?short.slice(0,125).replace(/\s+\S*$/,"")+"…":short;
+    link.append(line("excerpt",preview));
+  }
+  link.append(line("action",item.action));
+  li.append(link);
+  return li;
+}
+function show(view,title,focus){
+  for(const id of ["state","archive","detail"])get(id).hidden=id!==view;
+  document.title=title+" · Has Mania Changed?";
+  get("status").textContent=focus?"":title;
+  if(focus){
+    window.scrollTo(0,0);
+    get(view).querySelector("h1").focus({preventScroll:true});
+  }
+}
+function state(title,action="",explanation="",focus=false){
+  get("stateTitle").textContent=title;
+  get("explanation").textContent=explanation;
+  get("explanation").hidden=!explanation;
+  for(const id of ["retry","invite","return"])get(id).hidden=id!==action;
+  show("state",title,focus);
+}
+function clearDetail(){
+  get("player").replaceChildren();
+  get("player").hidden=true;
+  get("permalink").removeAttribute("href");
+  for(const id of ["author","date","context","words","format","licence"])get(id).textContent="";
+}
+function detail(item){
+  get("format").textContent=item.label;
+  get("author").textContent=item.name;
+  get("context").textContent=item.context;
+  get("words").textContent=item.text;
+  get("date").textContent=item.date;
+  get("permalink").href="/archive.html#"+item.id;
+  const credit=get("licence");
+  if(item.licence==="CC BY-NC-ND 4.0"){
+    const licenceLink=document.createElement("a");
+    licenceLink.href="https://creativecommons.org/licenses/by-nc-nd/4.0/";
+    licenceLink.textContent=item.licence;
+    credit.replaceChildren("© "+item.name+" · ",licenceLink);
+  }else credit.textContent=item.licence;
+  const player=get("player");
+  player.hidden=!item.media;
+  if(!item.media){player.replaceChildren();return;}
+  player.className=item.format;
+  const url="https://drive.google.com/file/d/"+item.media;
+  const query=item.resourceKey?"?resourcekey="+encodeURIComponent(item.resourceKey):"";
+  const preview=url+"/preview"+query;
+  // Keep an unchanged player mounted when another entry or its caption changes.
+  let frame=player.querySelector("iframe");
+  if(!frame||frame.src!==preview){
+    frame=document.createElement("iframe");
+    frame.allowFullscreen=true;
+    frame.src=preview;
+    player.replaceChildren(frame,document.createElement("a"));
+  }
+  frame.title=item.label+" recording by "+item.name;
+  const link=player.querySelector("a");
+  link.href=url+"/view"+query;
+  link.textContent=(item.format==="video"?"Watch":"Listen")+" on Google Drive";
+}
+function route(focus){
+  if(!ready)return;
+  const id=location.hash.slice(1);
+  if(!items.has(id))clearDetail();
+  if(!id){
+    if(!items.size)return state("The collection is open","invite","The first recollections will appear here once published.",focus);
+    const last=items.get(previous)?.link;
+    show("archive","The collection",focus&&!last);
+    if(last&&focus){
+      last.focus({preventScroll:true});
+      last.scrollIntoView({block:"center"});
+    }
+    previous="";
+    return;
+  }
+  const item=items.get(id);
+  if(!item)return state("This recollection is unavailable","return","",focus);
+  previous=id;
+  detail(item);
+  show("detail",item.name,focus);
+}
+async function load(focus=false){
+  if(loading)return;
+  loading=true;
+  if(!loaded)state("Opening the collection…");
+  const abort=new AbortController();
+  const timer=setTimeout(()=>abort.abort(),25000);
+  try{
+    if(!feed)return state("The collection is not open yet","invite","",focus);
+    const url=new URL(feed);
+    url.searchParams.set("_",Date.now().toString());
+    const response=await fetch(url,{method:"GET",credentials:"omit",cache:"no-store",signal:abort.signal});
+    if(!response.ok)throw new Error();
+    const data=await response.json();
+    if(typeof data?.live!=="boolean")throw new Error();
+    if(!data.live){
+      loaded=true;
+      ready=false;
+      previous="";
+      items.clear();
+      get("entries").replaceChildren();
+      clearDetail();
+      return state("The collection is not open yet","invite","",focus);
+    }
+    if(!Array.isArray(data.entries))throw new Error();
+    const next=new Map();
+    for(const raw of data.entries){
+      const item=entry(raw);
+      if(item&&!next.has(item.id))next.set(item.id,item);
+    }
+    const prior=Array.from(items.values());
+    if(ready&&items.size===next.size&&Array.from(next.values()).every((item,i)=>
+      Object.keys(item).every(key=>item[key]===prior[i][key])))return;
+    const focused=prior.find(item=>item.link===document.activeElement)?.id;
+    const list=document.createDocumentFragment();
+    items.clear();
+    for(const item of next.values()){
+      const li=listItem(item);
+      item.link=li.firstElementChild;
+      items.set(item.id,item);
+      list.append(li);
+    }
+    get("entries").replaceChildren(list);
+    loaded=ready=true;
+    route(focus);
+    if(focused&&!get("archive").hidden)items.get(focused)?.link.focus({preventScroll:true});
+  }catch{
+    // A transient failure should not end a recording already playing.
+    if(!loaded)state("We couldn’t load the collection","retry","Check your connection and try again.",focus);
+  }finally{clearTimeout(timer);loading=false;}
+}
+get("retry").onclick=()=>load(true);
+window.addEventListener("hashchange",()=>route(true));
+function refresh(){if(loaded&&!document.hidden)load();}
+document.addEventListener("visibilitychange",refresh);
+window.addEventListener("online",refresh);
+window.addEventListener("pageshow",event=>{if(event.persisted)refresh();});
+load();
+</script>
+</body>
+</html>
