@@ -513,6 +513,46 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
  .film #dunnerQuote{font-size:1.46rem}
 }
 @media(prefers-reduced-motion:reduce){body[data-view=film] #beam{animation:none!important}}
+
+/* The embedded player is the first action. Keep the way forward within reach. */
+.film.prologue #speaker{font-size:clamp(1.55rem,min(2.92vw,6vh),3.6rem)}
+.film #speaker{letter-spacing:.092em}
+.film .opening .eyebrow{display:block;font-size:clamp(1.04rem,calc(1.39vw*var(--zoom)),1.42rem);letter-spacing:.142em;color:#f2cf9e;font-weight:600}
+.film .opening h1{margin:.2em auto .4em 0}
+.film-next button{border:1px solid #e4c08b9c;background:#1f19134a;color:#f6dfbb;box-shadow:none}
+.film-next button:hover,.film-next button:focus-visible{border-color:var(--gold);background:#372817;color:#ffefda}
+.film #frame{min-height:200px}
+.film.after-clip .film-grid{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+.after-clip .opening h1{margin-inline:auto}
+.after-clip .invitation{max-width:46ch;margin:auto;text-wrap:balance}
+.after-clip .film-next button{color:#20160d;background:linear-gradient(160deg,#fbe2b9,#e6ba7a);box-shadow:0 8px 44px #e0b38421}
+.after-clip .film-next button:hover{color:#21180f;background:#ffe2b8}
+#replayClip{margin-top:.64rem;font-size:1.1rem}
+@media(max-width:840px){
+ .film-grid{gap:1.32rem}
+ .film .opening .eyebrow{font-size:1rem;letter-spacing:.13em}
+ .film .opening h1{margin:.14em auto .21em}
+ .film-next{margin-top:1rem}
+}
+@media(max-aspect-ratio:4/5){
+ .film.prologue #speaker{font-size:clamp(1.12rem,5.8vw,2.95rem)}
+ .film.prologue #speaker:before,.film.prologue #speaker:after{width:4vw}
+}
+@media(max-width:560px){
+ .film .opening .eyebrow{font-size:.95rem;letter-spacing:.115em}
+ .film .invitation{font-size:1.06rem}
+ .film-grid{gap:1.2rem}
+ .film .screen{width:100%;max-width:100%}
+}
+@media(max-width:560px) and (max-height:750px){
+ .film-grid{gap:.86rem}
+ .film .invitation{font-size:1.035rem}
+ .film-next{margin-top:.8rem}
+}
+@media(max-height:470px){
+ .film.prologue #speaker{font-size:1.29rem}
+ .film .opening .eyebrow{font-size:.92rem}
+}
 </style>
 </head>
 <body>
@@ -537,18 +577,15 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
       </p>
     </div>
     <div class="film-grid film-extra">
-      <div class="screen">
-        <div id="frame"></div>
-        <div class="caption"><span>With Dr Joseph Goldberg</span><a title="Psychiatric Times · 24:12–26:20" href="https://www.youtube.com/watch?v=YMgJVgCWy_4&amp;t=1452s" target="_blank" rel="noopener">Watch on YouTube</a></div>
-      </div>
+      <div class="screen" id="clipScreen"><div id="frame"></div></div>
       <div class="opening">
         <p class="eyebrow">An oral history project</p>
         <h1 tabindex="-1">Has Mania <em>Changed?</em></h1>
-        <p class="invitation">We invite practising and retired psychiatrists to share what they’ve seen over the course of their careers.</p>
-    <div class="film-next">
-      <button class="primary" data-next>Continue to your response<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
-    </div>
-        <button id="aboutBtn" class="quiet">About the project</button>
+        <p class="invitation" id="filmInvite" aria-live="polite">Watch Dr Dunner’s two-minute exchange with Dr Joseph Goldberg, then share what you remember from your own practice.</p>
+        <div class="film-next">
+          <button class="primary" id="continueFilm" data-next>Continue to your response<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+        </div>
+        <button id="replayClip" class="quiet" hidden>Watch again</button>
       </div>
     </div>
     <div id="access" class="film-extra">
@@ -777,7 +814,6 @@ function info(privacy=false) {
   byId("info").scrollTop = 0;
   if (privacy) byId("privacyTitle").focus();
 }
-on("aboutBtn", () => info());
 const prompts = byId("questions").cloneNode(true);
 prompts.removeAttribute("id");
 byId("hints").append(prompts);
@@ -1007,14 +1043,80 @@ const reviewPerm = ()=>permission()==="private" ? "Your response is for Peter al
   "Your response may appear under your name, including any submitted recording. Others may copy public material.";
 
 on("moreInfo",()=>info(true));
-function film(){
-  const frame = document.createElement("iframe");
-  frame.title = "David Dunner and Joseph Goldberg discuss mania, starting at 24 minutes 12 seconds";
-  frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-  frame.referrerPolicy = "strict-origin-when-cross-origin";
-  frame.src = "https://www.youtube-nocookie.com/embed/YMgJVgCWy_4?start=1452&end=1580&rel=0&playsinline=1";
+const clipSource="https://www.youtube-nocookie.com/embed/YMgJVgCWy_4?start=1452&end=1580&rel=0&playsinline=1&enablejsapi=1";
+const clipOrigin=new URL(clipSource).origin;
+let currentClip=null, clipTimer, watched=false;
+const invitation=byId("filmInvite");
+const watchCopy=invitation.textContent;
+function clearClip(){
+  clearInterval(clipTimer);
+  currentClip=null;
+  byId("frame").replaceChildren();
+}
+function resetFilm(){
+  filmScene.classList.remove("after-clip","clip-error");
+  show("clipScreen");
+  show("replayClip",false);
+  invitation.textContent=watchCopy;
+}
+function afterClip(failed=false){
+  if(position!==1||!currentClip)return;
+  const hadFocus=document.activeElement===currentClip;
+  clearClip();
+  watched=!failed;
+  if(inIntro)endIntro();
+  filmScene.classList.add("after-clip");
+  filmScene.classList.toggle("clip-error",failed);
+  show("clipScreen",false);
+  show("replayClip");
+  say("replayClip",failed?"Try the video again":"Watch again");
+  invitation.textContent=failed?"The video couldn’t play. You can still share your recollection.":"How does Dr Dunner’s recollection compare with your own experience?";
+  const group=filmScene.querySelector(".opening");
+  if(!reduced.matches&&group.animate)group.animate([{opacity:.1,transform:"translateY(16px)"},{opacity:1,transform:"none"}],{duration:850,easing:"ease-out"});
+  if(hadFocus)byId("continueFilm").focus({preventScroll:true});
+  if(!document.fullscreenElement)window.scrollTo(0,0);
+}
+function film(replay=false){
+  clearClip();resetFilm();
+  const frame=document.createElement("iframe");
+  currentClip=frame;
+  frame.title="David Dunner and Joseph Goldberg on mania, Psychiatric Times, 24:12 to 26:20";
+  frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";
+  frame.referrerPolicy="strict-origin-when-cross-origin";
+  const url=new URL(clipSource);
+  if(url.protocol==="https:"){
+    url.searchParams.set("origin",location.origin);
+    if(replay)url.searchParams.set("autoplay","1");
+  }
+  frame.src=url.href;
+  frame.addEventListener("load",()=>{
+    if(currentClip!==frame||clipOrigin==="null")return;
+    let attempts=0;
+    function subscribe(){
+      if(currentClip!==frame||attempts++>=16){clearInterval(clipTimer);return;}
+      const send=data=>frame.contentWindow?.postMessage(JSON.stringify({...data,id:"oralHistory",channel:"widget"}),clipOrigin);
+      send({event:"listening"});
+      for(const name of ["onStateChange","onError"])send({event:"command",func:"addEventListener",args:[name]});
+    }
+    clearInterval(clipTimer);
+    clipTimer=setInterval(subscribe,500);
+    subscribe();
+  });
   byId("frame").replaceChildren(frame);
 }
+window.addEventListener("message",e=>{
+  if(!currentClip||e.source!==currentClip.contentWindow||e.origin!==clipOrigin||clipOrigin==="null")return;
+  let msg=e.data;
+  if(typeof msg==="string"){try{msg=JSON.parse(msg);}catch{return;}}
+  if(!msg||typeof msg!=="object")return;
+  if(msg.event==="onError"){afterClip(true);return;}
+  const data=msg.event==="infoDelivery"||msg.event==="initialDelivery"?msg.info:null;
+  const state=msg.event==="onStateChange"?msg.info:data?.playerState;
+  if(state===1){watched=true;clearInterval(clipTimer);}
+  if(watched&&(state===0||(data?.currentTime>=1579.95&&data.currentTime<1583)))afterClip();
+});
+on("replayClip",()=>{watched=false;film(true);currentClip.focus();});
+
 function delivery(){
   show("finish",kind==="text" || Boolean(files[kind]));
 }
@@ -1160,7 +1262,7 @@ function revealFilm(instant=false){
     {clipPath:"inset(27% 0)",opacity:.85,filter:"brightness(.50) saturate(.6)",transform:"scale(1.02)",offset:.43},
     {clipPath:"inset(0% 0)",opacity:1,filter:"brightness(1) saturate(1)",transform:"scale(1)"}
   ],1470,1030,"cubic-bezier(.45,0,.16,1)");
-  for(const [selector,delay] of [[".opening .eyebrow",1280],[".opening h1",1340],[".invitation",1460],[".film-next",1580],[".caption",1600],["#access",1660],["#aboutBtn",1660]]){
+  for(const [selector,delay] of [[".opening .eyebrow",1280],[".opening h1",1340],[".invitation",1460],[".film-next",1580],["#access",1660]]){
     playShot(filmScene.querySelector(selector),[
       {opacity:0,filter:"blur(4px)",transform:"translateY(16px)"},
       {opacity:1,filter:"blur(0)",transform:"translateY(0)"}
@@ -1169,7 +1271,7 @@ function revealFilm(instant=false){
   finished=setTimeout(endIntro,2620);
 }
 function beginFilm(play){
-  endIntro();
+  endIntro();resetFilm();watched=false;
   inIntro=play&&!reduced.matches&&!!quote.animate;
   if(inIntro){
     filmScene.classList.add("prologue");
@@ -1212,7 +1314,7 @@ for(const [i,p] of panel.entries()){
 function draw(n,historyMode="push",sub=0,showAll=false){
   if(sending || nowRecording)return;
   if(n===6 && (!permission() || (kind==="text" ? !input("words") : !files[kind]))) n=permission()?5:2;
-  if(position===1){endIntro();byId("frame").replaceChildren();}
+  if(position===1){endIntro();clearClip();}
   if(position===4)stopReveal();
   if(position===5){
     opening++;busy=false;byId("start").disabled=byId("pick").disabled=false;
