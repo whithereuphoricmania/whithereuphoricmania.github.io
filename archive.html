@@ -150,7 +150,7 @@ article footer .back{margin-bottom:0}
 </footer>
 <script>
 "use strict";
-const feed="";
+const feed="https://script.google.com/macros/s/AKfycbzN_S09h41B6HcJrtZV9EaRkYqEEP8RxqmTt5nqqrcd2RK_xufnNtC6fIztizPtlFo/exec";
 const get=id=>document.getElementById(id);
 const items=new Map();
 let previous="", ready=false, loaded=false, loading=false, scale=0;
@@ -170,22 +170,26 @@ get("larger").onclick=()=>resize(scale+1);
 const value=x=>typeof x==="string"?x.trim():"";
 function entry(raw){
   if(!raw || !/^[a-zA-Z0-9_-]{1,150}$/.test(value(raw.id)) || !["text","audio","video"].includes(raw.format))return;
-  const person=value(raw.name);
+  // Only the explicit full-account flag permits a recording without a byline.
+  // Legacy excerpt permissions never include media or a public licence.
+  const unnamed=raw.unnamed===true;
+  if(unnamed&&raw.licence!=="CC BY-NC-ND 4.0")return;
+  const person=unnamed?"":value(raw.name);
+  const full=unnamed||!!person;
   const text=value(raw.text);
-  // Unnamed entries are published as written excerpts only.
-  const media=person && raw.format!=="text" && /^[a-zA-Z0-9_-]+$/.test(value(raw.media))?value(raw.media):"";
+  const media=full && raw.format!=="text" && /^[a-zA-Z0-9_-]+$/.test(value(raw.media))?value(raw.media):"";
   const resourceKey=media && /^[a-zA-Z0-9_-]+$/.test(value(raw.resourceKey))?value(raw.resourceKey):"";
   if(!media&&!text)return;
   const practice=[raw.year,raw.place,raw.setting].map(value).filter(Boolean).join(" · ");
   const date=new Date(value(raw.published));
   return {
-    id:value(raw.id),name:person||"Unnamed contributor",text,media,resourceKey,
-    licence:person&&raw.licence==="CC BY-NC-ND 4.0"?"CC BY-NC-ND 4.0":person?"Published by permission. Copyright stays with the contributor.":"Published by permission.",
+    id:value(raw.id),name:unnamed?"Name withheld":person||"Unnamed contributor",unnamed,text,media,resourceKey,
+    licence:full&&raw.licence==="CC BY-NC-ND 4.0"?"CC BY-NC-ND 4.0":person?"Published by permission. Copyright stays with the contributor.":"Published by permission.",
     context:practice?"Early practice · "+practice:"",
     date:Number.isFinite(date.getTime())?"Published "+date.toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"}):"",
     format:media?raw.format:"text",
-    label:media?(raw.format==="video"?"Video":"Audio"):(person?"Written recollection":"Written excerpt"),
-    action:media?(raw.format==="video"?"Watch":"Listen"):(person?"Read":"Read excerpt")
+    label:media?(raw.format==="video"?"Video":"Audio"):(full?"Written recollection":"Written excerpt"),
+    action:media?(raw.format==="video"?"Watch":"Listen"):(full?"Read":"Read excerpt")
   };
 }
 function line(css,text){
@@ -244,7 +248,8 @@ function detail(item){
     const licenceLink=document.createElement("a");
     licenceLink.href="https://creativecommons.org/licenses/by-nc-nd/4.0/";
     licenceLink.textContent=item.licence;
-    credit.replaceChildren("© "+item.name+" · ",licenceLink);
+    const attribution=item.unnamed?"Credit the Has Mania Changed? archive":"© "+item.name;
+    credit.replaceChildren(attribution+" · ",licenceLink);
   }else credit.textContent=item.licence;
   const player=get("player");
   player.hidden=!item.media;
@@ -261,7 +266,7 @@ function detail(item){
     frame.src=preview;
     player.replaceChildren(frame,document.createElement("a"));
   }
-  frame.title=item.label+" recording by "+item.name;
+  frame.title=item.unnamed?item.label+" recording, name withheld":item.label+" recording by "+item.name;
   const link=player.querySelector("a");
   link.href=url+"/view"+query;
   link.textContent=(item.format==="video"?"Watch":"Listen")+" on Google Drive";
@@ -294,7 +299,6 @@ async function load(focus=false){
   const abort=new AbortController();
   const timer=setTimeout(()=>abort.abort(),25000);
   try{
-    if(!feed)return state("The collection is not open yet","invite","",focus);
     const url=new URL(feed);
     url.searchParams.set("_",Date.now().toString());
     const response=await fetch(url,{method:"GET",credentials:"omit",cache:"no-store",signal:abort.signal});
