@@ -137,7 +137,7 @@ article footer .back{margin-bottom:0}
     </header>
     <div class="browse" role="search" aria-label="Find recollections">
       <label>Search the collection
-        <input type="search" id="search" autocomplete="off" placeholder="Name, place or words" aria-controls="entries">
+        <input type="search" id="search" autocomplete="off" placeholder="Number, name, place or words" aria-controls="entries">
       </label>
       <label>Sort by
         <select id="order" aria-controls="entries">
@@ -203,7 +203,8 @@ get("sizes").hidden=false;
 get("smaller").onclick=()=>resize(scale-1);
 get("larger").onclick=()=>resize(scale+1);
 const value=x=>typeof x==="string"?x.trim():"";
-const folded=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[’']/g,"");
+const folded=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+  .replace(/[’']/g,"").replace(/[^\p{L}\p{M}\p{N}#]+/gu," ").trim();
 const alphabet=new Intl.Collator("en-AU",{sensitivity:"base",numeric:true});
 function legacyReference(id){
   // Earlier entries have a public permalink but no allocated archive number.
@@ -241,7 +242,7 @@ function entry(raw){
     id,number,heading,context,place,start,edited:raw.edited===true,
     name:unnamed?"Name withheld":person||"Unnamed contributor",unnamed,text,media,resourceKey,youtube,
     licence:full&&raw.licence==="CC BY-NC-ND 4.0"?"CC BY-NC-ND 4.0":person?"Published by permission. Copyright stays with the contributor.":"Published by permission.",
-    searchText:folded([heading,context,text,recording?raw.format:"text"].join(" ")),
+    searchText:folded([number?"Recollection "+person:heading,context,text,recording?raw.format:"text"].join(" ")),
     time:date.getTime()||0,
     date:Number.isFinite(date.getTime())?"Published "+date.toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"}):"",
     format:recording?raw.format:"text",
@@ -273,8 +274,16 @@ function listItem(item){
   return li;
 }
 function sortedEntries(entries,order,query){
-  const terms=folded(value(query)).split(/\s+/).filter(Boolean);
-  const matches=Array.from(entries).filter(item=>terms.every(term=>item.searchText.includes(term)));
+  const search=folded(value(query));
+  // Bare years remain searchable. Use #1970 or Recollection 1970 for that archive number.
+  const ref=search.match(/(?:^|\s)(?:recollection\s*#?\s*|#\s*)(\d+)(?=\s|$)/)
+    ||search.match(/^(?!(?:18|19|20|21)\d{2}$)(\d+)$/)
+    ||search.match(/(?:^|\s)(0\d{2})(?=\s|$)/);
+  const terms=(ref?search.replace(ref[0]," "):search).split(/\s+/).filter(Boolean);
+  const matches=Array.from(entries).filter(item=>{
+    if(ref && (item.number?item.number!==Number(ref[1]):legacyReference(item.id)!==ref[1]))return false;
+    return terms.every(term=>item.searchText.includes(term));
+  });
   const byNumber=(a,b)=>(a.number||Infinity)-(b.number||Infinity)||alphabet.compare(a.id,b.id);
   return matches.sort((a,b)=>{
     if(order==="number")return byNumber(a,b);
@@ -296,7 +305,7 @@ function renderList(){
   get("entries").replaceChildren(list);
   get("clearSearch").hidden=!query;
   get("results").textContent=!query?"":matches.length?
-    matches.length+" of "+items.size+" shown":"No matching recollections. Try a different name, place or phrase.";
+    matches.length+" of "+items.size+" shown":"No matching recollections. Try a different number, name, place or phrase.";
 }
 get("search").oninput=renderList;
 get("order").onchange=renderList;

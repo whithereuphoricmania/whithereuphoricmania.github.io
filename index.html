@@ -183,6 +183,10 @@ body[data-view=response] #beam{opacity:.14}
 #writing{flex:1;display:flex}
 #words{display:block;flex:auto;width:100%;height:auto;resize:none;padding:clamp(1rem,2.6vw,3.25rem);background:transparent;border:0;outline:0;font:400 clamp(1.45rem,calc(1.95vw * var(--zoom)),2rem)/1.55 Georgia,serif;letter-spacing:.001em;caret-color:var(--gold);scrollbar-color:#ac926f transparent}
 #words::placeholder{font-style:italic;color:#bab4ad}
+#writingHelp{padding:.6rem 1rem 1rem;text-align:center}
+#writingHelp p{max-width:46ch;margin:auto;text-wrap:pretty}
+#writingHelp .linklike{margin-top:.25rem;font-size:1.08rem}
+#writingHelp.over p{color:#ffbaa3}
 #hints{display:flex;align-items:center;min-width:0;margin:clamp(1.5rem,3.6vh,3.25rem) 0;padding:0 clamp(1.25rem,2.1vw,3rem);border-left:1px solid #efe6cf22;color:#b7b3ad}
 #hints ol{padding:0;margin:0;list-style:none;counter-reset:question;font:400 clamp(1.14rem,calc(1.45vw * var(--zoom)),1.48rem)/1.36 Georgia,serif}
 #hints strong{font-weight:400}
@@ -767,7 +771,11 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
       <div class="entry">
         <div id="writing">
         <label class="sr" for="words">Your recollection</label>
-        <textarea rows="7" id="words" maxlength="38500" placeholder="Write as much or as little as you like…"></textarea>
+        <textarea rows="7" id="words" aria-describedby="writingCount" placeholder="Write your recollection here…"></textarea>
+      </div>
+      <div id="writingHelp" hidden>
+        <p class="note" id="writingCount"></p>
+        <button id="saveText" type="button" class="linklike">Save the full text</button>
       </div>
       <div id="recording" hidden>
         <div id="ready">
@@ -984,8 +992,25 @@ function releasePreview() {
   if (playingURL) URL.revokeObjectURL(playingURL);
   playingURL = null;
 }
+// The browser's maxlength silently trims pasted text. Keep the entire draft
+// and check the size before review, leaving room for the receipt metadata.
+const writingLimit=38500;
+function updateWritingHelp(){
+  const words=byId("words"),left=writingLimit-words.value.length;
+  const visible=kind==="text"&&left<=1000;
+  show("writingHelp",visible);
+  byId("writingHelp").classList.toggle("over",left<0);
+  if(left<0)words.setAttribute("aria-invalid","true");
+  else words.removeAttribute("aria-invalid");
+  const count=Math.abs(left).toLocaleString("en-AU")+(Math.abs(left)===1?" character":" characters");
+  say("writingCount",!visible?"":left<0?
+    "Your full draft is still here. Please shorten it by "+count+" to fit the 38,500-character limit.":
+    count+" left before the 38,500-character limit.");
+}
+on("saveText",()=>saveDraft("text"));
 function render() {
   const writing = kind === "text", file = files[kind];
+  updateWritingHelp();
 
   show("writing",writing); show("recording",!writing);
   show("during",false); show("ready",!file); show("review",!!file); show("replaceCheck",false);
@@ -1266,12 +1291,11 @@ const picked = () => document.querySelector("input[name=permission]:checked");
 const permission = () => picked()?.value;
 const label = () => picked().parentElement.querySelector("b").textContent;
 const details = () => [input("year"),practiceLocation(),input("setting")].filter(Boolean).join(" · ");
-const dirty = () => { for (const type in receipts) delete receipts[type]; };
 function updateSharing(){
   if(permission()!=="named")byId("creditName").value="";
 }
 document.querySelectorAll('input[name="permission"]').forEach(field=>{
-  field.addEventListener("change",()=>{dirty();updateSharing();});
+  field.addEventListener("change",updateSharing);
 });
 
 on("moreInfo",()=>info());
@@ -1714,17 +1738,31 @@ for(const [i,p] of panel.entries()){
     });
   }
   for(const b of p.querySelectorAll("button"))b.onclick=()=>{
-    field.value=b.dataset.value;dirty();advance();
+    field.value=b.dataset.value;advance();
   };
 }
+// Use one history entry per screen. Editing details is a temporary branch
+// from review. Returning goes to that same review, not a second copy of it.
+let navigating=false;
+function stepBack(count=1){
+  if(navigating||history.state?.session!==session)return;
+  navigating=true;
+  history.go(-count);
+}
 function draw(n,historyMode="push",sub=0,showAll=false){
-  if(sending || nowRecording)return;
+  if(sending || nowRecording || navigating)return;
+  const editDepth=history.state?.session===session?history.state.editDepth||0:0;
+  if(historyMode==="replace"&&n===5&&position===6)return stepBack();
+  if(historyMode==="replace"&&n===6&&editDepth)return stepBack(editDepth);
   if(n>=3&&n<=6){
     const missing=firstMissingPractice();
     if(!permission())n=2;
-    else if(missing>=0&&(n>3||sub>missing)){n=3;sub=missing;}
+    else if(missing>=0&&(n>3||sub>missing)){
+      if(n===6)editing=true;
+      n=3;sub=missing;
+    }
   }
-  if(n===6 && (!permission() || (kind==="text" ? !input("words") : !files[kind]))) n=permission()?5:2;
+  if(n===6 && (!permission() || (kind==="text" ? !input("words")||byId("words").value.length>writingLimit : !files[kind]))) n=permission()?5:2;
   if(position===1){endIntro();clearClip();}
   if(position===4)stopReveal();
   if(position===5){
@@ -1746,7 +1784,10 @@ function draw(n,historyMode="push",sub=0,showAll=false){
   if(n===4){prepareEmail();beginSequence(showAll);}
   if(n===5)render();
   if(n===6)review();
-  if(historyMode!=="none")history[historyMode+"State"]({session,step:n,part,editing},"",location.pathname+location.search);
+  if(historyMode!=="none"){
+    const depth=editing?editDepth+Number(historyMode==="push"):0;
+    history[historyMode+"State"]({session,step:n,part,editing,editDepth:depth},"",location.pathname+location.search);
+  }
   document.title=["","Has Mania Changed?","Sharing","Early practice","Five questions","Your response","Review and send","Thank you"][n]+(n===1?" · An oral history project":" · Has Mania Changed?");
   window.scrollTo(0,0);
   if(n!==1&&!reduced.matches&&el.animate){
@@ -1761,14 +1802,11 @@ function draw(n,historyMode="push",sub=0,showAll=false){
 function back(){
   if(sending)return;
   if(nowRecording){stopRecording();return;}
-  if(position===3&&part>0)draw(3,"replace",part-1);
-  else if(editing){editing=false;draw(6,"replace");}
-  else if(position===4)draw(3,"replace",2);
-  else if(position===5)draw(4,"replace",0,true);
-  else if(position>1&&position<7)draw(position-1,"replace");
+  if(position>1&&position<7)stepBack();
 }
 on("back",back);
 window.addEventListener("popstate",event=>{
+  navigating=false;
   if(sending||nowRecording){
     if(nowRecording)stopRecording();
     history.pushState({session,step:position,part,editing},"",location.pathname+location.search);return;
@@ -1785,12 +1823,18 @@ function advance(event){
   }
   if(position===3){
     if(practiceIssue(part)){requestPractice();return;}
-    if(part<2){draw(3,editing?"replace":"push",part+1);return;}
+    if(part<2){draw(3,"push",part+1);return;}
   }
   if(position===5){
     if(kind==="text"&&!input("words")){
       say("error","Please write a response first, or go back to choose audio or video.");
       byId("words").focus();return;
+    }
+    if(kind==="text"&&byId("words").value.length>writingLimit){
+      updateWritingHelp();
+      byId("words").focus({preventScroll:true});
+      byId("writingHelp").scrollIntoView({block:"center"});
+      return;
     }
     if(kind!=="text"&&!files[kind])return;
   }
@@ -1800,12 +1844,12 @@ function advance(event){
 document.querySelectorAll("[data-next]").forEach(btn=>btn.onclick=advance);
 document.querySelectorAll("[data-edit]").forEach(btn=>btn.onclick=()=>{
   const step=Number(btn.dataset.edit);
-  editing=step!==5;draw(step,"replace");
+  editing=step!==5;draw(step,editing?"push":"replace");
 });
 document.querySelectorAll("[data-choice]").forEach(btn=>btn.onclick=()=>{if(position!==4||revealing)return;kind=btn.dataset.choice;draw(5);});
 document.querySelectorAll("main input, main textarea").forEach(field=>field.addEventListener("input",()=>{
-  if(field.id!=="discardDrafts")dirty();
   if(field.id==="address")field.setCustomValidity("");
+  if(field.id==="words")updateWritingHelp();
   say("error");say("permError");say("sendError");
 }));
 on("restart",()=>{session=Date.now();draw(1,"replace",0,"intro");});
@@ -1822,19 +1866,22 @@ if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){
 }
 
 function submissionText(){
+  return receiptText(Date.now());
+}
+function receiptText(time){
   const named = permission()==="named";
   if(!named && permission()!=="unnamed")throw Error("Choose how to publish your response.");
   // The owner reads a versioned receipt. A translated page must not change these terms.
   const lines=[
     "Has Mania Changed? | contributor review, version 6",
-    "Submitted at "+new Date().toISOString(),
+    "Submitted at "+new Date(time).toISOString(),
     "Format: "+kind,
     "Sharing choice: "+sharingLabel(named),
     named?"I wish to share my recollections with humanity under my own name.":"I wish to share my recollections with humanity without being named.",
     "This archive is being created for all humanity. Published contributions are freely available to everyone, everywhere, to view and share under the project's Creative Commons licence.",
     "Public licence for my published contribution: CC BY-NC-ND 4.0",
     "Sharing terms: https://whithereuphoricmania.github.io/licensing.html (version 6)",
-    named ? "Publish under: "+input("creditName") : "No public attribution.",
+    named ? "Publish under: "+publicationName() : "No public attribution.",
     "",
     "EARLY PRACTICE - may be published",
     "First regular clinical contact with mania: "+(input("year")||"Unspecified"),
@@ -1845,6 +1892,16 @@ function submissionText(){
     kind==="text"?input("words"):"See separate "+kind+" recording."
   ];
   return lines.join("\n");
+}
+// Pasted tabs in a signature must never make the private receipt unreadable.
+function publicationName(){
+  return (input("creditName")||"").replace(/[\u0000-\u001f\u007f]+/g," ").trim();
+}
+function matchingAttempt(previous,file){
+  if(!previous||previous.file!==file)return null;
+  const {begin,created}=previous;
+  if(begin.email!==input("address")||begin.kind!==kind||begin.website!==byId("website").value)return null;
+  return begin.message===receiptText(created)?previous:null;
 }
 // Keep the existing receipt format and the archive's country-first location sort.
 function practiceLocation(){
@@ -1857,7 +1914,7 @@ function prepareEmail(){
     "Dear Peter,","",
     "You may publish my contribution under the project's Creative Commons licence (CC BY-NC-ND 4.0).",
     "https://whithereuphoricmania.github.io/licensing.html",
-    sharingLabel(named)+(named?" — "+(input("creditName")||"[add your name]"):"."),"",
+    sharingLabel(named)+(named?" - "+(publicationName()||"[add your name]"):"."),"",
     "Early practice details for publication",
     "Year or decade: "+input("year"),"Place: "+practiceLocation(),"Setting: "+input("setting"),"",
     "My recollection",""
@@ -1895,7 +1952,9 @@ function complete(id){
   byId("choiceEmail").href=contact;
   byId("reviewDrafts").replaceChildren();say("draftStatus");say("draftWarning");
   for(const name of ["summaryPractice","summaryPermission","summaryScope","summaryText","fileLabel"])say(name);
-  files.audio=files.video=null;dirty();kind="text";
+  files.audio=files.video=null;
+  for(const type in receipts)delete receipts[type];
+  kind="text";
 }
 // The upload starts only after the contributor presses Send. Only the current
 // slice is encoded. Drive's session URL and access token stay on the server.
@@ -1971,12 +2030,12 @@ async function transfer(begin,file){
 }
 on("submit",async()=>{
   if(position!==6 || sending || !permission())return;
-  if(permission()==="named" && !input("creditName")){
+  if(permission()==="named" && !publicationName()){
     say("sendError","Please add the name you want published or change your sharing choice.");
     byId("creditName").focus();return;
   }
   const missing=firstMissingPractice();
-  if(missing>=0){editing=true;draw(3,"replace",missing);requestPractice();return;}
+  if(missing>=0){editing=true;draw(3,"push",missing);requestPractice();return;}
   const address=byId("address");
   address.setCustomValidity(/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(input("address"))?"":"Enter a complete email address, such as name@example.org.");
   if(!address.reportValidity())return;
@@ -1985,12 +2044,13 @@ on("submit",async()=>{
     byId("discardDrafts").focus();return;
   }
   const file=files[kind];
-  const previous=receipts[kind];
+  const previous=matchingAttempt(receipts[kind],file);
   if(file&&(file.size<12||!uploadType(file,kind))){
     say("sendError","This recording cannot be sent in this format. Save a copy and choose a "+kind+" file in one of these formats. "+formatList(kind)+".");
     alternative();byId("sendError").scrollIntoView({block:"center"});return;
   }
-  const message=previous?.begin.message || submissionText();
+  const created=previous?.created??Date.now();
+  const message=previous?.begin.message || receiptText(created);
   if ((file && file.size>mediaLimit) || message.length>40000) {
     say("sendError","This response is too large to send through the website.");
     alternative();byId("sendError").scrollIntoView({block:"center"});return;
@@ -2000,9 +2060,9 @@ on("submit",async()=>{
     say("sendError","The previous attempt has expired. Select Send response again to start a new upload.");
     alternative();byId("sendError").scrollIntoView({block:"center"});return;
   }
-  // Input changes clear receipts. Otherwise retry the exact original request,
-  // including its submission time, so the server can recognise a lost response.
-  const {begin}=receipts[kind] ||= {created:Date.now(),begin:{
+  // Match what will actually be sent. Editing another draft or reselecting the
+  // same practice details must not start a second upload after a lost response.
+  const {begin}=receipts[kind] = previous || {created,file,begin:{
     action:"begin",id:Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,"0")).join(""),
     kind,website:byId("website").value,email:input("address"),message,
     mime:file?contentType(file):"",size:file?.size||0
