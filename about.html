@@ -93,6 +93,17 @@ section:focus-visible h2{text-decoration:underline;text-decoration-color:#edc893
 #project blockquote{line-height:1.16}
 #project figcaption{margin-top:1rem}
 #about-me a,.tribute a{color:inherit;text-decoration-color:#edc893a8}
+#about-me .song{margin:1.7rem auto 2rem;padding:.2rem 0;break-inside:avoid}
+.song blockquote{font-size:clamp(1.7rem,calc(3vw * var(--zoom)),2.4rem);line-height:1.18}
+.song figcaption{margin-top:.75rem;font-size:1rem;letter-spacing:.08em}
+.song .artist::before{content:" · "}
+@media(max-width:32rem){
+  .song .artist{display:block;text-wrap:balance}
+  .song .artist+br{display:none}
+  .song .artist::before{content:none}
+}
+#about-me .song a{display:inline-block;padding:.55rem .2rem;color:var(--gold);font-size:1.08rem;
+  letter-spacing:0;text-transform:none;font-weight:400}
 #tom-ban{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,40rem);
   grid-template-areas:"photo heading" "photo letter";column-gap:clamp(2rem,5vw,4rem);
   justify-content:center;position:relative;max-width:100%;border-bottom:1px solid var(--rule);
@@ -181,6 +192,14 @@ section:focus-visible h2{text-decoration:underline;text-decoration-color:#edc893
     <h2 id="about-me-title">About me</h2>
     <p>My name is Peter Grace. I’m a family carer peer support worker and an undergraduate psychology student from Melbourne, Australia.</p>
     <p>Part of my inspiration for creating this project is the belief that individual qualitative observations are important and that, when carefully made and systematically recorded, they can contribute to mankind’s scientific understanding of the world.</p>
+    <p>I’ve also drawn inspiration from <a href="https://www.un.org/en/about-us/universal-declaration-of-human-rights#:~:text=Everyone%20has%20the%20right%20freely%20to%20participate">Article 27 of the Universal Declaration of Human Rights</a>, which recognises everyone’s right “to share in scientific advancement and its benefits”. I believe that means everyone should have both the freedom and the opportunity to participate in science.</p>
+    <p>For much the same reason, I’m inspired by KRS-One and his song <em>You Must Learn</em>.</p>
+    <figure class="song">
+      <blockquote cite="https://www.youtube.com/watch?v=YfhvP-Gpk50&amp;t=42s">“Let me demonstrate the <em>force of knowledge.</em>”</blockquote>
+      <figcaption>KRS-One<span class="artist">Boogie Down Productions</span><br>
+        <a href="https://www.youtube.com/watch?v=YfhvP-Gpk50">Listen to <i>You Must Learn</i> on YouTube</a>
+      </figcaption>
+    </figure>
     <p>I’m particularly interested in questions about the major psychoses because, like the late <a href="https://doi.org/10.1093/ijnp/pyae012">Brian Leonard</a>, Emeritus Professor of Pharmacology at the University of Galway in Ireland, I believe mental illnesses are the worst illnesses of all.</p>
     <p>I was also moved to create this project by the teachings of Karl Kahlbaum and Emil Kraepelin concerning the course of illness. Kraepelin traced the course of illness in individual patients and studied its manifestations across generations of the same families.</p>
     <p>Tom Ban and Edward Shorter sensitised me to the need to do much the same thing on a longer timescale, charting the course of an illness through the historical record.</p>
