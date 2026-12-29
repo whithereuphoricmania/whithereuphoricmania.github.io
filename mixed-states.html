@@ -1318,6 +1318,56 @@ body:is([data-scene="six"],[data-scene="three"]) .scenery{background:radial-grad
  #nunn .n-grid{font-size:clamp(.76rem,3.5vw,1rem);gap:.15rem}
 }
 </style>
+<style id="earlier-stops">
+/* A reference to something the visitor has seen before. */
+:where(.room,#wt-text) .recalled{
+ display:inline; color:inherit; font:inherit; cursor:zoom-in;
+ background:none; text-underline-offset:.21em;
+ text-decoration:underline dotted #d6b37aa8 1px;
+ -webkit-box-decoration-break:clone;box-decoration-break:clone;
+}
+.last-question .copy p:nth-child(3) .recalled{color:var(--gold);white-space:nowrap}
+@media(max-width:740px){.last-question .copy p:nth-child(3) .recalled{white-space:normal}}
+:where(.room,#wt-text) .recalled:is(:hover,:focus-visible){color:#ffdda0;text-decoration:underline solid #e0bb81}
+.rr-card,.rr-panel,.rr-back{
+ --rr-gold:#ebc995;--rr-text:#e6e9e5;--rr-line:#dec08b54;--rr-face:Georgia,"Times New Roman",serif;
+ box-sizing:border-box; font:400 1rem/1.47 'Segoe UI',system-ui,sans-serif;text-align:left;color:var(--rr-text)
+}
+.rr-card[hidden],.rr-back[hidden]{display:none!important}
+.rr-card{cursor:zoom-in;position:fixed;inset:auto;z-index:1600;width:min(27rem,calc(100vw - 24px));
+ max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;padding:1.04rem 1.22rem 1.08rem;
+ background:#112327;border:1px solid #d5b17bbd;box-shadow:0 12px 44px #020809a3}
+body.rr-hover :is(#peek,#proof-preview){visibility:hidden!important;pointer-events:none}
+.rr-card *, .rr-panel *{box-sizing:border-box}
+.rr-heading{font:600 .76rem/1.4 'Segoe UI',system-ui,sans-serif;letter-spacing:.105em;color:var(--rr-gold);text-transform:uppercase}
+.rr-card .rr-title,.rr-panel .rr-title{display:block;font:400 clamp(1.4rem,2.05vw,1.75rem)/1.14 var(--rr-face);letter-spacing:-.022em;margin:.35rem 0 .52rem;color:#fff6e5;text-wrap:balance}
+.rr-text{display:block;font:400 1.03rem/1.45 "Segoe UI",system-ui,sans-serif;color:var(--rr-text);text-wrap:pretty;letter-spacing:normal}
+.rr-art{appearance:none;display:flex;width:100%;justify-content:center;border:0;padding:0;background:transparent;cursor:zoom-in;margin:.85rem auto 0}
+.rr-art .proof-window,.rr-art .sheet{margin:0 auto;box-shadow:1px 3px 10px #0003;align-self:start}
+.rr-art img{display:block}
+.rr-panel .rr-link,.rr-back a,.rr-back button{min-height:1.8rem;font:500 .98rem/1.35 'Segoe UI',system-ui,sans-serif;border:0;background:none;outline-offset:4px;text-decoration:none;cursor:pointer;padding:0;color:var(--rr-gold);display:inline-flex;align-items:center;gap:.5em}
+.rr-panel .rr-link:hover,.rr-back a:hover{color:#ffe3ae;text-decoration:underline;text-underline-offset:.25em}
+.rr-panel .rr-link{font-weight:600}
+.rr-panel{max-width:64rem;margin:0 auto 1.1rem;border-bottom:1px solid var(--rr-line);padding:.2rem 0 1.05rem;display:flex;align-items:center;justify-content:space-between;gap:1rem 1.7rem}
+.rr-panel .rr-title{font-size:1.43rem}
+.rr-panel .rr-text{max-width:59ch}
+.rr-panel .rr-link,.rr-back a{border:1px solid #d9bd876e;background:#16292d;padding:.57rem .85rem}
+.rr-panel .rr-link{flex-shrink:0}
+.rr-back{margin:0 auto .86rem;width:fit-content;max-width:100%;text-align:center;z-index:1}
+.rr-back a{font-size:.96rem;max-width:100%;text-align:left}
+#walk:has(> .rr-back:not([hidden])){display:flex;flex-direction:column;align-items:center}
+#walk>.rr-back:not([hidden])~.room{width:100%}
+#stage:has(> .rr-back:not([hidden])){grid-template-rows:auto 1fr}
+.rr-panel :focus-visible,.rr-back :focus-visible,.recalled:focus-visible{outline:2px solid #e8c189;outline-offset:3px}
+@media(max-width:740px){
+ .rr-panel{align-items:start;flex-direction:column;gap:.8rem}
+ .rr-panel .rr-link,.rr-back a{min-height:44px}
+ .rr-panel .rr-text{font-size:1rem}
+ .rr-back{margin:.38rem auto .95rem}
+}
+@media(max-height:560px){.rr-card .rr-art{display:none}}
+
+</style>
 </head>
 <body data-scene="cover">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -1811,7 +1861,7 @@ function show(id,r='all',initial=false){
  q('#falret .rewind').hidden=!trail.includes('page-53');
  q('#three .second-look').hidden=!trail.includes('second-smile');
  rooms.forEach(x=>x.hidden=x!==selected);
- turnPage(id);evidence.annotate(id);
+ turnPage(id);evidence.annotate(id);reminders.at(id,selected);
  nav.hidden=!idx;
  previous.href=hash(trail[Math.max(0,idx-1)],r);
  next.href=hash(trail[idx+1]||'cover',r);
@@ -2287,7 +2337,7 @@ const evidence=(()=>{
    for(const part of block.children)mark(part,room);
    return
   }
-  if(!block||block.querySelector('[data-proof]')||block.closest('[data-proof],button,a,.wording,.accusation,[aria-hidden="true"]'))return;
+  if(!block||block.querySelector('[data-proof],[data-recall]')||block.closest('[data-proof],button,a,.wording,.accusation,[aria-hidden="true"]'))return;
   const nodes=[],walk=document.createTreeWalker(block,NodeFilter.SHOW_TEXT);let text='';
   while(walk.nextNode()){
    const node=walk.currentNode, parent=node.parentElement;
@@ -2312,6 +2362,7 @@ const evidence=(()=>{
    if(last&&last.key===key){last.b=b;last.phrase=text.slice(last.a,b);continue}
    slots.push({a,b,key,phrase,id:String(++serial),first:true});
   }
+  reminders.splice(room,block,text,slots);
   for(const {node,start,end} of nodes){
    const frag=document.createDocumentFragment();let cur=start;
    for(const slot of slots){
@@ -2319,6 +2370,11 @@ const evidence=(()=>{
     if(cur<a)frag.append(text.slice(cur,a));
     const piece=text.slice(a,b);
     if(!piece.trim()){frag.append(piece);cur=b;continue}
+    if(slot.reminder){
+     const pieceEl=el('span','',piece);
+     reminders.decorate(pieceEl,slot.reminder,slot.key,slot.first);
+     slot.first=false;frag.append(pieceEl);cur=b;continue
+    }
     const span=el('span','ink-source',piece);
     span.dataset.proof=slot.key;span.dataset.passage=slot.id;
     if(slot.first){
@@ -2553,7 +2609,7 @@ const evidence=(()=>{
   if(t)schedule(t,e);
  });
  document.addEventListener('pointerover',e=>{
-  if(restingPointer)return;
+  if(restingPointer||reminders.still())return;
   if(e.pointerType==='touch')return;
   if(pop.contains(e.target)){clearTimeout(closeTimer);return}
   const t=e.target.closest('[data-proof],[data-preview]');if(t)schedule(t,e);
@@ -2580,9 +2636,281 @@ const evidence=(()=>{
   const node=document.getElementById(id);
   new MutationObserver(()=>{if(!node.querySelector('[data-proof]')){hide();mark(node,room)}}).observe(node,{childList:true})
  }
- return {annotate};
+ return {annotate,dismiss:hide,
+  wake(ev){
+   const t=ev.target.closest('[data-proof],[data-preview]');if(t)schedule(t,ev)
+  },
+  picture(key){
+   const ref=sources[key];
+   if(!ref?.scan||!dimensions[ref.scan]||!scans.has(ref.scan))return null;
+   const frame=crop(ref,true);
+   const [w,h]=dimensions[ref.scan],rect=ref.crop||[0,0,100,100];
+   frame.style.width='min(100%, '+Math.round(Math.min(innerHeight*.215,157)*w*rect[2]/(h*rect[3]))+'px)';
+   return frame
+  },
+  inspect(key){
+   const t=document.createElement('span');t.dataset.proof=key;
+   open(t);return box.open?list:null
+  }
+ };
 })();
 
+// An earlier stop can be inspected without leaving the current page.
+// The back link is part of this history entry, so detours can be nested.
+function makeReminders(items, api) {
+ const byPlace=new Map(), e=(name,cls,text)=>{
+  const n=document.createElement(name); n.className=cls;
+  if(text!=null)n.textContent=text;
+  return n;
+ };
+ items.forEach((r,i)=>{
+  r.num=i;
+  if(!byPlace.has(r.from))byPlace.set(r.from,[]);
+  byPlace.get(r.from).push(r);
+ });
+ const card=e('div','rr-card'), ribbon=e('nav','rr-back');
+ card.hidden=ribbon.hidden=true;
+ card.id='earlier-preview';card.setAttribute('role','tooltip');
+ ribbon.setAttribute('aria-label','Return to your place');
+ document.body.append(card);
+ let owner=null,pending=null,leaving=null,current='',resetting=false,still=false;
+ const tag=(id)=>api.label(id);
+ const label=id=>tag(id).step+' · '+tag(id).title;
+ const word=t=>t?.closest?.('[data-recall]');
+ const rec=t=>items[Number(t.dataset.recall)];
+ function decorate(el,r,key,first=true){
+  el.classList.add('recalled');el.dataset.recall=String(r.num);el.dataset.original=key||r.source;
+  if(first){
+   el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-haspopup','dialog');
+   el.setAttribute('aria-label',r.phrase+' — Recall '+label(r.to)+' and view source');
+   el.setAttribute('aria-description',r.note);
+  }else{el.classList.add('rr-tail');el.setAttribute('aria-hidden','true')}
+ }
+ function splice(room,block,text,slots){
+  if(!byPlace.has(room))return;
+  const guide=!!block.closest('#wt-text');
+  for(const r of byPlace.get(room)){
+   if(!!r.guide!==guide)continue;
+   const a=text.indexOf(r.phrase),b=a+r.phrase.length;
+   if(a<0)continue;
+   const next=[];let original='';
+   for(const s of slots){
+    if(s.b<=a||s.a>=b){next.push(s);continue}
+    original=original||s.key;
+    function part(lo,hi){
+     while(lo<hi&&/\s/.test(text[lo]))lo++;
+     while(hi>lo&&/\s/.test(text[hi-1]))hi--;
+     if(!/[\p{L}\p{N}]/u.test(text.slice(lo,hi)))return;
+     next.push({...s,a:lo,b:hi,phrase:text.slice(lo,hi),id:s.id+'-'+lo,first:true});
+    }
+    if(s.a<a)part(s.a,a);
+    if(s.b>b)part(b,s.b);
+   }
+   next.push({a,b,key:original||r.source,reminder:r,first:true});
+   slots.splice(0,slots.length,...next.sort((x,y)=>x.a-y.a));
+  }
+ }
+ function bindHistory(root,id){
+  // Preserve italic type, sentence fragments, and the source of any adjacent words.
+  for(const r of byPlace.get(id)||[]){
+   const parts=root.querySelectorAll('.copy p, .guide p');
+   const p=[...parts].find(n=>n.textContent.includes(r.phrase));
+   if(!p)continue;
+   const link=[...p.querySelectorAll('a.ref')].find(n=>n.textContent.includes(r.phrase));
+   const wrap=e('span','');
+   decorate(wrap,r,link?.dataset.open);
+   if(link&&link.textContent===r.phrase){
+    wrap.append(...Array.from(link.childNodes));link.replaceWith(wrap);continue;
+   }
+   const scan=document.createTreeWalker(link||p,NodeFilter.SHOW_TEXT);
+   let text=null;
+   while(scan.nextNode())if(scan.currentNode.data.includes(r.phrase)){text=scan.currentNode;break}
+   if(!text)continue;
+   const i=text.data.indexOf(r.phrase);
+   text.splitText(i+r.phrase.length);
+   const phrase=text.splitText(i);
+   if(link){
+    const range=document.createRange();
+    range.selectNodeContents(link);range.setStartAfter(phrase);
+    const after=link.cloneNode(false);after.append(range.extractContents());
+    wrap.append(phrase);link.after(wrap);
+    if(after.textContent.trim())wrap.after(after);else wrap.after(after.textContent);
+    if(!link.textContent.trim())link.replaceWith(link.textContent);
+   }else{phrase.replaceWith(wrap);wrap.append(phrase)}
+  }
+ }
+ function clear(){
+  clearTimeout(pending);clearTimeout(leaving);
+  document.body.classList.remove('rr-hover');
+  card.hidden=true;owner=null;
+ }
+ function jump(r){
+  clear();
+  const target=api.hash(r.to);
+  const from=location.hash||api.hash(current);
+  const origin=tag(current);
+  const src={id:current,hash:from,top:scrollY,key:r.num,
+    label:origin.route?origin.route+' · '+origin.title:label(current)};
+  history.replaceState({...history.state,returnSpot:src},'',from);
+  history.pushState({exhibitBack:{here:r.to,src}},'',target);
+  api.go(target);
+ }
+ function restore(src){
+  resetting=true;
+  requestAnimationFrame(()=>{
+   if(current!==src.id){resetting=false;return}
+   const spot=document.querySelector('[data-recall="'+src.key+'"]');
+   if(spot){
+    const det=spot.closest('details');if(det)det.open=true;
+    spot.focus({preventScroll:true});
+   }
+   window.scrollTo(0,src.top);
+   if(spot&&spot.getClientRects().length){
+    const b=spot.getBoundingClientRect();
+    if(b.top<45||b.bottom>innerHeight-65)spot.scrollIntoView({block:'center',behavior:'instant'});
+   }
+   requestAnimationFrame(()=>{resetting=false});
+  })
+ }
+ window.addEventListener('hashchange',()=>{
+  const src=history.state?.returnSpot;
+  if(src&&src.id===current&&src.hash===location.hash)restore(src);
+ });
+ function routeLink(href,title,handler){
+  const a=e('a','rr-link',title);a.href=href;
+  a.addEventListener('click',event=>{
+   if(event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+   event.preventDefault();event.stopPropagation();handler();
+  });return a
+ }
+ function at(id,root){
+  clear();current=id;
+  // A different passage may have just appeared underneath a stationary pointer.
+  still=history.state?.exhibitBack?.here===id||history.state?.returnSpot?.id===id;
+  document.querySelectorAll('.rr-panel').forEach(n=>n.remove());
+  if(api.dynamic)bindHistory(root,id);
+  ribbon.remove();ribbon.replaceChildren();
+  const back=history.state?.exhibitBack;
+  if(!back||back.here!==id)return;
+  const src=back.src;
+  ribbon.hidden=false;
+  const title=src.id==='how-many'?'Return to the closing question':'Return to '+src.label;
+  ribbon.append(routeLink(src.hash,'↪  '+title,()=>history.back()));
+  root.parentElement.prepend(ribbon);
+ }
+ function build(r,isPeek){
+  const txt=e('div','rr-intro');
+  txt.append(e('span','rr-heading',(tag(r.to).other?'Complete exhibition':'Earlier')+' · '+tag(r.to).step),
+             e('span','rr-title',tag(r.to).title),e('span','rr-text',r.note));
+  if(!isPeek){
+   const jumpLabel=tag(r.to).step==='Entrance'?'Revisit the entrance':(tag(r.to).other?'Visit ':'Revisit ')+tag(r.to).step.toLowerCase();
+   const more=routeLink(api.hash(r.to),'↶  '+jumpLabel,()=>jump(r));
+   const group=e('div','rr-panel');group.append(txt,more);return group;
+  }
+  card.replaceChildren(txt);
+  const picture=api.picture(r.source);
+  if(picture){
+   const art=e('div','rr-art');
+   art.append(picture);card.append(art);
+  }
+ }
+ card.addEventListener('click',()=>{if(owner&&!getSelection()?.toString())expand(owner)});
+ function expand(t){
+  const r=rec(t);
+  const origin=r.also?[...new Set([r.source,...t.dataset.original.split('|')])].join('|'):r.source;
+  clear();api.dismiss();
+  t.focus({preventScroll:true});clear();
+  const dialog=api.inspect(origin,r);
+  if(!dialog)return;
+  dialog.querySelectorAll('.rr-panel').forEach(n=>n.remove());
+  dialog.querySelectorAll('a.revisit').forEach(n=>n.remove());
+  dialog.prepend(build(r,false));
+ }
+ function display(t,b){
+  if(!t.isConnected||!t.getClientRects().length||document.querySelector('dialog[open],#embersFilm')||getSelection()?.toString())return;
+  clear();api.dismiss();owner=t;build(rec(t),true);
+  card.hidden=false;document.body.classList.add('rr-hover');
+  const pad=13,gap=8,w=card.offsetWidth,h=card.offsetHeight;
+  let x=b.right+gap,y=b.top-h*.37;
+  if(x+w>innerWidth-pad){
+   if(b.left>w+pad+gap)x=b.left-w-gap;
+   else{
+    x=b.left+b.width/2-w/2;
+    y=innerHeight-b.bottom>h+gap+pad||b.top<innerHeight-b.bottom?b.bottom+gap:b.top-h-gap;
+   }
+  }
+  card.style.left=Math.max(pad,Math.min(x,innerWidth-w-pad))+'px';
+  card.style.top=Math.max(pad,Math.min(y,innerHeight-h-pad))+'px';
+ }
+ function enter(t,evt){
+  clearTimeout(leaving);clearTimeout(pending);
+  if(owner===t)return;
+  clear();api.dismiss();
+  const rect=evt&&[...t.getClientRects()].find(r=>r.top<=evt.clientY&&evt.clientY<=r.bottom);
+  pending=setTimeout(()=>display(t,rect||t.getBoundingClientRect()),evt?210:70);
+ }
+ function leave(){
+  clearTimeout(pending);clearTimeout(leaving);
+  leaving=setTimeout(()=>{if(!card.matches(':hover')&&!card.contains(document.activeElement))clear()},215)
+ }
+ document.addEventListener('pointermove',ev=>{
+  if(!still||ev.pointerType==='touch'||document.querySelector('dialog[open]'))return;
+  still=false;
+  const t=word(ev.target);
+  if(t)enter(t,ev);else api.wake(ev);
+ },true);
+ document.addEventListener('pointerover',ev=>{
+  if(still||ev.pointerType==='touch')return;
+  if(card.contains(ev.target)){clearTimeout(leaving);api.dismiss();return}
+  const t=word(ev.target);
+  if(t&&!t.contains(ev.relatedTarget))enter(t,ev)
+ },true);
+ document.addEventListener('pointerout',ev=>{
+  if(ev.pointerType==='touch')return;
+  if(card.contains(ev.relatedTarget)||owner?.contains(ev.relatedTarget))return;
+  if(word(ev.target)||card.contains(ev.target))leave()
+ },true);
+ document.addEventListener('focusin',ev=>{
+  const t=word(ev.target);
+  if(t&&!resetting&&t.matches(':focus-visible'))enter(t);
+  else if(!card.contains(ev.target))clear();
+ },true);
+ document.addEventListener('focusout',ev=>{
+  if(card.contains(ev.relatedTarget))return;
+  if(word(ev.target)||card.contains(ev.target))leave()
+ },true);
+ document.addEventListener('keydown',ev=>{
+  const t=word(ev.target);
+  if(t&&['Enter',' '].includes(ev.key)&&!ev.repeat){
+   ev.preventDefault();ev.stopPropagation();expand(t)
+  }else if(ev.key==='Escape'&&owner){
+   const t=owner;const was=card.contains(document.activeElement);
+   clear();if(was){t.focus({preventScroll:true});clear()}
+  }
+ },true);
+ document.addEventListener('click',ev=>{
+  const t=word(ev.target);
+  if(!t||ev.defaultPrevented||ev.button||getSelection()?.toString())return;
+  ev.preventDefault();ev.stopPropagation();expand(t)
+ },true);
+ document.addEventListener('scroll',ev=>{if(!card.contains(ev.target))clear()},true);
+ window.addEventListener('resize',clear);
+ return {at,splice,decorate,still:()=>still}
+}
+
+const reminders=makeReminders([{"from":"second-smile","to":"weygandt","phrase":"the two groups","note":"One group included the smiling woman in bed. Weygandt called her condition manic stupor. The other patients could lie still and smile too.","source":"photograph","also":true},{"from":"falret","to":"page-53","phrase":"If that was catatonia","note":"Shorter and Fink wondered whether Kraepelin had seen agitation and stupor alternating in catatonia. Their word was “probably”.","source":"answer","also":true},{"from":"three","to":"second-smile","phrase":"with a handshake","note":"Weygandt looked for even the slightest effort to take his hand. Some patients seemed to resist instead.","source":"offer","also":true},{"from":"the-line","to":"weygandt","phrase":"photographs of a seated man and a woman smiling in bed","note":"Look at the woman on the right. Weygandt described her lying almost motionless, smiling and watching what went on around her.","source":"openingPair"},{"from":"page-turn","to":"weygandt","phrase":"the woman smiling in bed","note":"In Figure 2, the woman was almost motionless. Her fleeting smile suggested to Weygandt that she felt elated.","source":"photograph"},{"from":"silent-laugh","to":"weygandt","phrase":"the faint smile in Heidelberg","note":"Weygandt had described patients who went months without speaking. He watched their faces for a sign of how they felt.","source":"photograph","also":true},{"from":"agitation","to":"silver","phrase":"The woman who spoke of silver and gold","note":"For hours she might repeat the same phrase. When shown a key, she called it the key to the kingdom of heaven.","source":"m-silver"},{"from":"agitation","to":"weygandt","phrase":"the woman smiling in bed","note":"Weygandt thought the woman in Figure 2 was euphoric, even as she lay almost motionless.","source":"photograph"},{"from":"objection","to":"restless-and-slow","phrase":"the person pacing the ward","note":"Carroll imagined a patient who paced the room yet took a long time to answer a question. Could distress itself drive the pacing?","source":"coexist180"},{"from":"hands-again","to":"lace","phrase":"the dressmaker who paced the ward making lace","note":"Terrified that she would be burnt, the dressmaker made lace at extraordinary speed as she walked. The lace on display is a period example.","source":"thread","also":true},{"from":"hands","to":"poem","phrase":"the woman who wrote the poem","note":"She tried to spell her doctor’s name down the side of a poem. Within four weeks, most of her answers had dwindled to a few words.","source":"e-verse","also":true},{"from":"leonhard","to":"poem","phrase":"the woman who wrote the poem","note":"She had been writing verse. Soon she was repeating the same few words, yet on the ward round she still laughed and shouted.","source":"e-verse"},{"from":"chart","to":"hands","phrase":"the earlier attack of the woman who wrote the poem","note":"Both photographs show the same woman. During the earlier attack she sang and danced. In the later one her hands were a blur even as her speech grew repetitive.","source":"pair2","also":true},{"from":"chart","to":"three","phrase":"the three forms he singled out","note":"Weygandt counted 12 cases of agitated depression, 11 of manic stupor and 9 of unproductive mania among the longer-lasting mixed states.","source":"count"},{"from":"kraepelin","to":"crossing","phrase":"The woman who wrote the poem","note":"First she had trouble thinking. Then her movements slowed. Another eight to fourteen days passed before her mood fell.","source":"e-stages","also":true},{"from":"icd","to":"new-york","phrase":"the three names","note":"In New York’s 1943 manual, agitated depression, manic stupor and unproductive mania shared a single entry under mixed type.","source":"ny-mixed"},{"from":"how-rare","to":"page-turn","phrase":"Remember the patient","note":"Rogues de Fursac’s sentence ran over the page. The man kept moving, yet even the simplest questions went unanswered.","source":"ros282"},{"from":"at-face-value","to":"the-line","phrase":"bore a striking resemblance","note":"Weygandt described both smiles in one sentence. He saw unforced cheerfulness in manic stupor and something closer to a grin in catatonic stupor.","source":"smiles28","also":true},{"from":"reunion","to":"six","phrase":"three familiar names","note":"Of six possible mixtures, three stood out for how often they occurred and how long they lasted. Weygandt called them manic stupor, agitated depression and unproductive mania.","source":"six-page","also":true},{"from":"reflection","to":"weygandt","phrase":"A faint smile","note":"Weygandt called it manic stupor. His patient scarcely moved, and a passing smile gave him a clue to her mood.","source":"photograph","also":true},{"from":"reflection","to":"lace","phrase":"Fourteen yards of lace","note":"A former dressmaker paced in fear, making lace as she walked. She showed Bolton some of her work. The lace on display is a period example.","source":"thread","also":true},{"from":"reflection","to":"poem","phrase":"A poem one letter short","note":"She tried to spell her doctor’s name down the left side of the poem. Read the first letter of each line.","source":"e-verse"},{"from":"reflection","to":"delight","phrase":"the man who remembered delight","note":"He had been silent and immobile. Afterwards he remembered feeling delighted and believing he was extraordinarily wealthy.","source":"o-memory","also":true}],{
+ label(id){
+  const n=trail.indexOf(id), i=n<0?names.indexOf(id):n,step=i?'Stop '+i:'Entrance';
+  const title=i?document.getElementById(id).dataset.label:document.getElementById(id).querySelector('h1').textContent;
+  return {title,step,other:n<0,route:active==='all'?'':paths[active]}
+ },
+ hash:id=>hash(id,trail.includes(id)?active:'all'),
+ go:target=>go(target),
+ dismiss:()=>{evidence.dismiss();bilingual.hide()},
+ picture:key=>evidence.picture(key),
+ wake:ev=>evidence.wake(ev),
+ inspect:key=>evidence.inspect(key)
+});
 go(location.hash,true);
 
 
