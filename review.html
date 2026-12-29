@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Review the exhibitions · Has Mania Changed?</title>
+<style>
+:root{font:16px/1.4 "Segoe UI",system-ui,sans-serif;color:#162e32;background:#101d21;--paper:#fbf6e9;--line:#cfc6b4;--accent:#8e5004;--ink:#14363a}
+*{box-sizing:border-box;min-width:0}
+body,h1,p{margin:0}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+button,textarea,select{font:inherit;color:inherit}
+button,select{background:none;cursor:pointer;border:0;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}
+button{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.55rem .8rem;min-height:42px;border-radius:6px;font-weight:600}
+button:enabled:hover{background:#eae2d1}
+:focus-visible{outline:3px solid #217b83;outline-offset:1px}
+[hidden]{display:none!important}
+svg{width:1.18rem;height:1.18rem;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;flex-shrink:0}
+#bar{background:var(--paper);display:grid;align-items:center;grid-template-columns:minmax(10rem,1.15fr) auto minmax(14rem,2fr) auto auto;grid-template-areas:"jump stars comment nav notes";gap:clamp(.5rem,1.35vw,1.75rem);padding:.55rem clamp(.72rem,2.2vw,2.7rem);box-shadow:0 2px 8px #0002;z-index:1}
+.jump{grid-area:jump;position:relative;display:grid;align-items:center;padding-right:1.6rem}
+.jump svg{position:absolute;right:0;top:calc(50% - .59rem)}
+.jump span,.jump b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jump span{font-size:.78rem;font-weight:600;letter-spacing:.025em;color:#535c57}
+.jump b{font:normal 1.2rem/1.22 Georgia,serif}
+select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.jump:has(select:focus-visible){outline:2px solid #217b83;outline-offset:3px}
+#stars{grid-area:stars;display:flex;color:var(--accent)}
+#stars button{padding:0;width:clamp(2.05rem,2.95vw,2.85rem);min-height:44px}
+#stars svg{width:77%;height:auto;aspect-ratio:1;stroke-width:1.35}
+#stars .filled svg{fill:#c27a13;stroke:#aa670a}
+#stars button:enabled:hover{background:transparent}
+@media(hover:hover){#stars:has(button:enabled:hover) button svg{fill:none;stroke:currentColor}
+#stars:has(button:enabled:hover) button:has(~button:hover) svg,#stars button:enabled:hover svg{fill:#eaa739;stroke:#995908}}
+.comment{grid-area:comment;position:relative;display:flex;align-items:center}
+textarea{width:100%;height:44px;max-height:min(7.5rem,24vh);line-height:1.4;border:1px solid #bcb5a8;background:#fffdf7;resize:none;border-radius:.4rem;padding:10px 4.6rem 10px .8rem}
+textarea::placeholder{color:#646965;opacity:1}
+#state{position:absolute;right:.85rem;font-size:.78rem;pointer-events:none;color:#346349}
+#state.warn{color:#963917;font-weight:650}
+nav{grid-area:nav;display:flex;align-items:center;gap:.26rem}
+button.primary{background:var(--ink);color:var(--paper);padding-inline:1rem}
+button.primary:enabled:hover{background:#24565b}
+#notes{grid-area:notes;border:1px solid #c5bba7;gap:.42rem}
+#count{color:#704307;font-variant-numeric:tabular-nums}
+main{position:relative;flex:1;min-height:0}
+iframe{display:block;border:0;width:100%;height:100%;background:#101d21}
+#load{position:absolute;inset:0;background:#101d21;color:#f7ead5;display:grid;justify-items:center;place-content:center;text-align:center;padding:1rem;gap:1rem;font:1.25rem Georgia,serif}
+#retry{font:600 1rem "Segoe UI",sans-serif;background:var(--paper);color:var(--ink)}
+dialog{border:0;padding:0;background:var(--paper);color:inherit;border-radius:10px;width:min(40rem,94vw);max-height:90dvh;box-shadow:0 1.5rem 5rem #0007}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#050f13b8}
+.top,.bottom{padding:1.1rem 1.35rem}
+.top{border-bottom:1px solid var(--line)}
+.title,.bottom,.actions{display:flex;justify-content:space-between;gap:.6rem;align-items:center;flex-wrap:wrap}
+h1{font:normal 1.85rem Georgia,serif;letter-spacing:-.03em}
+.top p{margin-top:.5rem;line-height:1.5;color:#435656}
+#stats{color:var(--accent);font-size:.93rem;font-weight:600}
+#warning{color:#932f10}
+#list{overflow:auto;overscroll-behavior:contain;padding:0 1.35rem}
+#list button{display:block;width:100%;text-align:left;padding:1rem .2rem;border-radius:0}
+#list button+button{border-top:1px solid var(--line)}
+#list small{display:flex;justify-content:space-between;align-items:center;gap:.5rem;color:var(--accent);font-size:.9rem}
+#list strong{display:block;font:1.23rem/1.3 Georgia,serif;margin-top:.28rem}
+#list p{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400;margin-top:.38rem}
+#list .empty{padding:1.1rem 0}
+.bottom{border-top:1px solid var(--line);padding-block:.85rem}
+#message{color:#345552;font-size:.9rem;flex-basis:100%}
+#message:empty{display:none}
+#manual{height:6rem;padding:.65rem}
+#close{padding:.55rem}
+@media(max-width:1000px){#bar{gap:.5rem;padding:.5rem .65rem;grid-template-columns:minmax(9rem,1fr) auto minmax(11rem,1.3fr) auto auto}#notes{padding:.55rem}#notes svg{display:none}#back{padding:.5rem}#next{padding:.55rem .7rem}#stars button{width:1.94rem}}
+@media(max-width:800px){#bar{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"jump stars notes" "comment comment nav";gap:.4rem .6rem}#stars button{width:2.38rem}#notes svg{display:inline}#notes{min-height:38px}#back{min-width:40px}.jump b{font-size:1.1rem}}
+@media(max-width:505px){#bar{gap:.33rem .35rem;padding:.36rem .5rem}#stars button{width:clamp(1.75rem,8.35vw,2.25rem);min-height:40px}.jump{padding-right:.9rem}.jump svg{width:.85rem}.jump b{font-size:1rem}.jump span{font-size:.71rem}#notes{font-size:.87rem;padding:.35rem;gap:.2rem}#notes svg{display:none}#back{min-width:34px;padding:.25rem}#next{gap:.22rem;padding-inline:.55rem}textarea{padding-inline:.6rem 3.7rem}#state{right:.48rem;font-size:.71rem}.top,.bottom{padding:.65rem .9rem}#list{padding:0 .9rem}.bottom button{padding:.42rem;font-size:.95rem}#list small{font-size:.83rem}}
+@media(max-width:355px){#next svg{display:none}.jump b{font-size:.95rem}#notes{padding-inline:.25rem}}
+@media(max-width:505px){
+ #bar{grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"jump stars stars notes" "comment comment nav nav"}
+ #stars{grid-column:2/4;justify-self:center}
+ #notes{width:auto}
+ .jump span{font-size:.74rem}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="star" viewBox="0 0 26 26"><path d="M13 2 16.4 9l7.6 1.1-5.5 5.4 1.3 7.6L13 19.5l-6.8 3.6 1.3-7.6L2 10.1 9.6 9Z"/></symbol>
+</defs></svg>
+<header id="bar" aria-label="Slide review">
+ <label class="jump"><span id="where">Exhibitions</span><b id="title">Choose a slide</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select id="jump" aria-label="Go to an exhibition or slide"></select></label>
+ <div id="stars" role="group" aria-label="Rate this slide out of five"></div>
+ <div class="comment"><textarea rows="1" id="comment" disabled aria-label="Comment on this slide" placeholder="Add a comment…" title="Enter to move on · Shift + Enter for a new line"></textarea><span id="state" role="status"></span></div>
+ <nav aria-label="Review navigation">
+  <button id="back" aria-label="Previous slide" title="Previous slide" disabled><svg aria-hidden="true" style="transform:rotate(180deg)"><use href="#arrow"/></svg></button>
+  <button id="next" class="primary" disabled><span id="action">Next</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+ </nav>
+ <button id="notes" aria-haspopup="dialog" title="All your ratings and comments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h4"/></svg>Notes <span id="count"></span></button>
+</header>
+<main><iframe id="gallery" title="Exhibition under review" allow="fullscreen"></iframe><div id="load" role="status"><span id="wait">Opening the exhibition…</span><button id="retry" hidden>Try again</button></div></main>
+<dialog id="book" aria-labelledby="heading">
+ <div class="top">
+  <div class="title"><h1 id="heading">Your slide notes</h1><button id="close" aria-label="Close notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div>
+  <p id="stats"></p>
+  <p>Saved in this browser. In this ChatGPT browser, ask me to read your slide notes. In another browser, copy the notes and paste them into our chat.</p>
+  <p id="warning" hidden></p>
+ </div>
+ <div id="list"></div>
+ <div class="bottom">
+  <button id="unrated">Next unrated →</button>
+  <div class="actions"><button id="download">Download</button><button class="primary" id="copy">Copy for chat</button></div>
+  <span id="message" role="status"></span><textarea id="manual" readonly hidden aria-label="Select and copy your notes"></textarea>
+ </div>
+</dialog>
+<script>
+'use strict';
+const catalogue=[["history-of-mania","A history of mania",[["cover","Entrance"],["two-words","Mania and melancholia"],["thasos","A woman on Thasos"],["febrile","Febrile."],["third-night","By the third night"],["dealces","Another woman on Thasos"],["letters","On the same page"],["how-long","For how long?"],["without","Without fever"],["mandrake","Wine, mandrake and henbane"],["crown","Wearing a crown"],["reverse","Could it run the other way?"],["sorrow","“Torpid, dull, sorrowful”"],["similarities","How much alike?"],["interval","A clear interval"],["lion","The courage of a lion"],["flame","Smoke and flame"],["piquer","The king’s fever"],["pinel","The most common form"],["fifteen","Fifteen days a year"],["soldier","Febrile excitement"],["possible","Everything seems possible"],["march","When the fever leaves"],["portraits","The same woman"],["meduse","The wreck of the Méduse"],["six-attacks","Six attacks"],["york","Mistaken for mania"],["guislain","Two patients, one page"],["paris","Does the interval count?"],["hours","Ten or twelve …"],["passing","“Passing into”"],["paper","A sorter and folder of paper"],["double","Where did Mme de S. go?"],["nicht","One word apart"],["gout","Gouty mania"],["ague","A clue to what?"],["temperature","The temperature in mania"],["kirn","Two readings"],["two-manias","What comes to mind?"],["kraepelin","A lifetime in one sentence"],["recurrence","Is twice enough?"],["impetus","The final impetus"],["post-febrile","Post-febrile"],["after","What happened the following year?"],["and-or","Manic and depressive?"],["two-poles","Two poles of what?"],["bipolar-ii","A group of its own?"],["how-many","How many diseases?"]]],["mania","Mania",[["cover","Entrance"],["melbourne","The Melbourne reading list"],["warmth","Who felt the warmth?"],["profiles","Two profiles, one word"],["ramaer","Less mania?"],["sittings","Four sittings, one woman"],["williamson","Under each face, Mania"],["languages","A rhyme in Heidelberg"],["acrostic","Read downwards"],["beers","Two hours of talk"],["chalk","The piece of chalk"],["curves","Three lines rise together"],["justice","Justice everywhere"],["chorus","A song for two"],["every-case","In every case?"],["live-wire","A live wire"],["wrongs","A list of wrongs"],["postscript","The postscript"],["or","The little word or"],["receiving-house","Through which door?"],["cities","Two cities"],["criterion","Who gets counted?"],["stage-one","Stage I, twice"],["scale","An impossible interview"],["ordinary","The first two cases"],["excellency","“Excellency”"],["british","The British texts"],["engagement","Only once before"],["second-sister","The second sister"],["office-chair","The office chair"],["dark-side","The dark side"],["wardrobe","Four in the morning"],["energy","The new word and"],["infectious","Still infectious"],["cade","The extremes"],["switch","Lights out"],["custance","Beneath the anger"],["dunner","Has mania changed?"]]],["mixed-states","Mixed states",[["cover","Entrance"],["weygandt","A faint smile"],["first","The most important"],["second-smile","A second smile"],["laughter","Then they leapt out of bed"],["page-53","At the foot of page 53"],["falret","How did we get here?"],["heidelberg","What was mixed?"],["six","From six to three"],["three","A difference of one"],["the-line","In the same breath"],["textbooks","Two textbooks, side by side"],["more-seldom","More seldom"],["partial","What is a partial state?"],["page-turn","What was in stupor?"],["case-34","Case 34"],["catatonia","Starting with the signs"],["silent-laugh","A silent laugh"],["letters-home","The letters home"],["patterns","Two patterns of mixed mania"],["delight","Inside the silence"],["a-thought","Hold on to one thought"],["agitata","Melancholia agitata"],["negative","The negative image"],["silver","Silver and gold"],["agitation","Counting to twenty"],["lace","Fourteen yards of lace"],["lecture","Two patients in a lecture hall"],["exception","The exception"],["harried","Harried"],["silver-hill","A word disappears"],["paces","Yes or no?"],["restless-and-slow","Restless and slow"],["eight-weeks","Eight weeks"],["rome","Restless inside"],["overlap","Could it be both?"],["objection","What drives the pacing?"],["hands-again","What could her hands tell us?"],["poem","A poem for the doctor"],["hands","Look at her hands"],["crossing","The longest part of the attack"],["leonhard","Where did the ideas go?"],["policeman","The policeman"],["chart","The dip in the line"],["kraepelin","A third line"],["how-fast","How fast was she thinking?"],["new-york","One entry, three names"],["icd","Filed under “Other”"],["nunn","Five days, then two"],["hours","Are both poles always visible?"],["then","Then"],["how-rare","How rare?"],["features","What counts as mixed?"],["scratchy","Feeling “scratchy”"],["at-face-value","At face value"],["reunion","Together again"],["reflection","Where would you look?"]]],["exit","At the exit",[["exit","The same case notes"]]]];
+const el=id=>document.getElementById(id),frame=el('gallery'),jump=el('jump'),input=el('comment'),book=el('book');
+const slides=[],index=new Map(),records=new Map(),unsaved=new Set();
+const prefix='hm-slide-notes-v1/',lastKey='hm-slide-position-v1';
+const node=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;return n};
+const values=()=>[...records.values()].sort((a,b)=>(index.get(a.key)?.i??Infinity)-(index.get(b.key)?.i??Infinity));
+const position=s=>s.book==='exit'?'Exit':s.num?'Slide '+s.num:'Entrance';
+const description=s=>s.label+' · '+position(s);
+for(const [file,label,items] of catalogue){
+ const opt=document.createElement('optgroup');opt.label=label;
+ items.forEach(([id,name],num)=>{
+  const key=file+'/'+id,slide={key,id,book:file,label,name,num,total:items.length-1,i:slides.length};
+  slides.push(slide);index.set(key,slide);
+  slide.option=new Option('',key);opt.append(slide.option);
+ });
+ jump.append(opt);
+}
+let current=null,observer=null,loading=false,timer,last='',blocked=false,requested,notesOnly=location.hash==='#notes';
+function restore(key,value){
+ if(unsaved.has(key))return;
+ if(!value){records.delete(key);return}
+ try{
+  const r=JSON.parse(value);
+  if(r.key===key&&Number.isInteger(r.rating)&&r.rating>=0&&r.rating<=5&&typeof r.comment==='string'&&typeof r.name==='string'&&typeof r.label==='string'){
+   const s=index.get(key);if(s)Object.assign(r,{num:s.num,label:s.label,name:s.name});
+   records.set(key,r);
+  }
+ }catch{}
+}
+try{
+ last=localStorage.getItem(lastKey);
+ for(let i=0;i<localStorage.length;i++){
+  const k=localStorage.key(i);
+  if(k?.startsWith(prefix))restore(k.slice(prefix.length),localStorage.getItem(k));
+ }
+}catch{blocked=true}
+function option(s){
+ const r=records.get(s.key);
+ s.option.textContent=(s.num?s.num+' · ':'')+s.name+(r?.rating?'   ★ '+r.rating+'/5':r?'   · Note':'');
+}
+slides.forEach(option);
+const stars=Array.from({length:5},(_,i)=>{
+ const b=document.createElement('button'),n=i+1;
+ b.disabled=true;b.innerHTML='<svg aria-hidden="true"><use href="#star"/></svg>';
+ b.setAttribute('aria-label',n+' out of 5');b.title=n+' out of 5 · Select again to clear';
+ b.onclick=()=>rate(n,true);el('stars').append(b);return b
+});
+function size(){input.style.height='44px';input.style.height=Math.max(44,input.scrollHeight+2)+'px'}
+function refresh(){
+ const r=records.get(current?.key);
+ stars.forEach((btn,i)=>{btn.classList.toggle('filled',i<r?.rating);btn.setAttribute('aria-pressed',String(i+1===r?.rating))});
+ el('count').textContent=records.size;
+ const warning=blocked||unsaved.size>0;
+ el('state').classList.toggle('warn',warning);
+ el('state').textContent=warning?'Unsaved':r?'Saved ✓':'';
+ el('warning').hidden=!warning;
+ el('warning').textContent=warning?'Storage unavailable. Copy or download these notes before closing this tab.':'';
+ if(current)option(current);
+}
+function edit(rating){
+ if(!current||loading)return;
+ const {key,name,num,book,label}=current,comment=input.value;
+ const r={key,name,num,book,label,rating,comment};
+ if(rating||comment.trim())records.set(key,r);else records.delete(key);
+ try{
+  if(records.has(key))localStorage.setItem(prefix+key,JSON.stringify(r));
+  else localStorage.removeItem(prefix+key);
+  blocked=false;unsaved.delete(key);
+ }catch{unsaved.add(key)}
+ refresh();
+}
+function rate(n,toggle=false){
+ if(!current||loading)return;
+ edit(toggle&&records.get(current.key)?.rating===n?0:n);
+}
+input.oninput=()=>{size();edit(records.get(current?.key)?.rating||0)};
+input.onkeydown=e=>{
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){
+  e.preventDefault();if(!e.repeat){input.blur();step(1)}
+ }
+};
+addEventListener('resize',size);
+function lock(flag){
+ loading=flag;input.disabled=flag;stars.forEach(b=>b.disabled=flag);
+ el('back').disabled=flag||!current?.i;el('next').disabled=flag;
+}
+function updateHash(key){if(location.hash!=='#'+key)history.replaceState(null,'','#'+key)}
+function problem(){
+ clearTimeout(timer);lock(true);el('load').hidden=false;
+ el('wait').textContent='The slide didn’t open. Try again or choose another slide.';
+ el('retry').hidden=false;
+}
+function active(s){
+ clearTimeout(timer);
+ if(!s){problem();return}
+ const change=current!==s;
+ current=requested=s;lock(false);el('load').hidden=true;
+ jump.value=s.key;
+ const short=s.book==='history-of-mania'?'History':s.book==='mixed-states'?'Mixed states':s.label;
+ el('where').textContent=short+(s.total&&s.num?' · '+s.num+'/'+s.total:'');
+ el('title').textContent=s.name;
+ el('action').textContent=s.i===slides.length-1?'Finish':'Next';
+ document.title=description(s)+' · Review';
+ if(change){input.value=records.get(s.key)?.comment||'';size()}
+ if(!book.open)updateHash(s.key);
+ try{localStorage.setItem(lastKey,s.key)}catch{blocked=true}
+ refresh()
+}
+function keydown(e){
+ if(e.defaultPrevented||book.open||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.isComposing||loading)return;
+ const t=e.target;
+ if(t.isContentEditable||t.closest?.('input,textarea,select,dialog,[role="textbox"]')||t.ownerDocument?.querySelector('dialog[open]'))return;
+ if(/^[1-5]$/.test(e.key)){e.preventDefault();rate(Number(e.key))}
+ else if(e.key.toLowerCase()==='c'){e.preventDefault();input.focus()}
+ else if(e.currentTarget===document&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();if(!e.repeat)step(e.key==='ArrowRight'?1:-1)}
+}
+document.addEventListener('keydown',keydown);
+frame.onload=()=>{
+ observer?.disconnect();
+ let doc;
+ try{doc=frame.contentDocument;if(!doc||!doc.body)return problem();
+  if(doc.URL==='about:blank')return;
+ }catch{return problem()}
+ const file=doc.location.pathname.split('/').pop().replace(/\.html$/,'');
+ const sync=()=>{
+  if(doc!==frame.contentDocument)return;
+  const id=file==='exit'?'exit':doc.body.dataset.scene||doc.body.dataset.view;
+  active(index.get(file+'/'+id))
+ };
+ observer=new MutationObserver(sync);
+ observer.observe(doc.body,{attributes:true,attributeFilter:['data-view','data-scene']});
+ doc.addEventListener('keydown',keydown);
+ // Leave the review in place when visiting the collection or a source.
+ doc.addEventListener('click',e=>{
+  const link=e.target.closest?.('a[href]');
+  if(!link||e.defaultPrevented||link.target==='_blank'||link.getAttribute('href').startsWith('#'))return;
+  const url=new URL(link.href,doc.URL);
+  if(url.origin!==location.origin||!catalogue.some(([path])=>url.pathname.endsWith('/'+path+'.html'))){
+   link.target='_blank';link.rel='noopener noreferrer'
+  }
+ },true);
+ sync()
+};
+function go(s,force=false){
+ if(!s)return;
+ requested=s;
+ if(book.open){book.close();updateHash(s.key)}
+ if(!force&&!loading&&current?.book===s.book){
+  if(current===s){active(s);return}
+  const doc=frame.contentDocument;
+  if(doc?.body&&(doc.body.dataset.scene||doc.body.dataset.view)){
+   lock(true);doc.defaultView.location.hash=s.id;
+   clearTimeout(timer);timer=setTimeout(()=>go(s,true),1800);return
+  }
+ }
+ observer?.disconnect();lock(true);clearTimeout(timer);
+ el('wait').textContent='Opening '+s.label+'…';el('load').hidden=false;el('retry').hidden=true;
+ timer=setTimeout(problem,45000);
+ frame.src=s.book+'.html'+(s.book==='exit'?'':'#'+s.id)
+}
+function step(dir){
+ if(loading||!current)return;
+ if(dir>0&&current.i===slides.length-1){showNotes();return}
+ go(slides[current.i+dir])
+}
+el('retry').onclick=()=>go(requested||slides[0],true);
+jump.onchange=()=>{jump.blur();go(index.get(jump.value))};
+el('next').onclick=()=>step(1);el('back').onclick=()=>step(-1);
+function firstGap(){
+ const start=current?.i??-1;
+ return [...slides.slice(start+1),...slides.slice(0,start+1)].find(s=>!records.get(s.key)?.rating)
+}
+function renderList(){
+ const rated=slides.filter(s=>records.get(s.key)?.rating).length;
+ el('stats').textContent=rated+' of '+slides.length+' rated · '+values().filter(r=>r.comment.trim()).length+' with comments';
+ const list=el('list');list.replaceChildren();
+ if(!records.size){
+  const help=node('p','Pick a star or leave a comment on any slide. Use 1–5 to rate, C to comment and Enter to move on.');
+  help.className='empty';list.append(help);
+ }
+ for(const r of values()){
+  const row=document.createElement('button'),line=node('small',description(r));
+  line.append(node('span',r.rating?r.rating+' / 5':'Comment only'));
+  row.append(line,node('strong',r.name));
+  if(r.comment.trim())row.append(node('p',r.comment));
+  if(index.has(r.key))row.onclick=()=>go(index.get(r.key));
+  else{row.disabled=true;row.append(node('small','Earlier version'))}
+  list.append(row);
+ }
+ el('copy').disabled=el('download').disabled=!records.size;
+ el('unrated').disabled=!firstGap();
+}
+function showNotes(){
+ el('manual').hidden=true;el('message').textContent='';renderList();
+ if(!book.open)book.showModal();updateHash('notes')
+}
+el('notes').onclick=showNotes;
+el('close').onclick=()=>{book.close();if(current&&!loading)updateHash(current.key)};
+book.onclose=()=>{
+ if(!current&&!requested)go(index.get(last)||slides[0]);
+ else if(current&&!loading)updateHash(current.key)
+};
+el('unrated').onclick=()=>go(firstGap());
+function exportNotes(){
+ return 'Has Mania Changed? — Slide notes\n\n'+values().map(r=>description(r)+' · '+r.name+' ['+r.key+']\n'+
+ (r.rating?r.rating+'/5':'Unrated')+(r.comment.trim()?' — '+r.comment.trim():'')).join('\n\n')
+}
+el('copy').onclick=async()=>{
+ const text=exportNotes();
+ try{await navigator.clipboard.writeText(text);el('message').textContent='Copied. Paste into this chat whenever you’re ready.'}
+ catch{el('manual').value=text;el('manual').hidden=false;el('manual').select();el('message').textContent='Copy the selected notes and paste them into the chat.'}
+};
+el('download').onclick=()=>{
+ const link=document.createElement('a');link.download='Exhibition-notes.txt';
+ link.href=URL.createObjectURL(new Blob([exportNotes()],{type:'text/plain;charset=utf-8'}));
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+};
+addEventListener('storage',e=>{
+ if(!e.key?.startsWith(prefix))return;
+ const key=e.key.slice(prefix.length);
+ restore(key,e.newValue);const s=index.get(key);if(s)option(s);
+ if(current?.key===key&&document.activeElement!==input){input.value=records.get(key)?.comment||'';size()}
+ refresh();if(book.open)renderList()
+});
+addEventListener('hashchange',()=>{
+ if(location.hash==='#notes'){showNotes();return}
+ const s=index.get(location.hash.slice(1));if(s&&s!==current)go(s)
+});
+refresh();
+if(notesOnly)showNotes();else go(index.get(location.hash.slice(1))||index.get(last)||slides[0]);
+</script>
+</body>
+</html>
