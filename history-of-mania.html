@@ -538,6 +538,106 @@ body.in-part #walk .chapter{padding:clamp(2rem,6vh,5rem) var(--pad)}
 </style>
 </head>
 <body>
+<style>
+#overture{
+ position:fixed;inset:0;margin:0;padding:0;border:0;outline:none;
+ width:100%;height:100%;max-width:none;max-height:none;overflow:auto;
+ background:#000;color:#f6f2eb;box-shadow:none;text-align:center;
+}
+#overture[open]{display:grid;place-items:center}
+#overture::backdrop{background:transparent;backdrop-filter:none}
+#overture blockquote{
+ width:min(83vw,23em);margin:auto;padding:.75em 0;
+ font:400 clamp(1.52rem,min(3.55vw,6.2vh),3.5rem)/1.36 var(--serif);
+ letter-spacing:-.012em;text-wrap:balance;
+}
+@media(max-height:400px){#overture blockquote{font-size:clamp(1rem,5.6vh,1.52rem)}}
+.notes .opening-line{display:block;margin-bottom:.35rem;font:1.32rem/1.4 var(--serif);color:var(--ink)}
+.notes [data-replay-opening]{color:var(--gold);text-decoration:underline;text-underline-offset:.22em}
+</style>
+<template id="opening-notes">
+<h3>Opening quotations</h3>
+<p><button type="button" data-replay-opening>Replay the opening</button> · Tap or press → to advance, Space to pause, Esc to skip.</p>
+<ol>
+ <li><span class="opening-line">“Great is the confusion surrounding the word ‘mania’, already a very vague term among the Greeks.”</span>
+ Joseph Guislain, <cite lang="fr">Leçons orales sur les phrénopathies</cite>, vol. I, 1852, p. 81. Translated from the <a href="https://archive.org/download/b21292255/page/n88.jpg" target="_blank" rel="noopener">French</a>.</li>
+ <li><span class="opening-line">“… the term mania, which will, in these pages, be employed only in its modern and more restricted sense.”</span>
+ Robert Thomas, <cite>The Modern Practice of Physic</cite>, 11th edition, revised by Algernon Frampton, vol. II, 1853, <a href="https://archive.org/details/b24907741_0002/page/1/mode/1up" target="_blank" rel="noopener">p. 1</a>. The quotation on the entrance page comes from the same paragraph.</li>
+ <li><span class="opening-line">“Scarcely two psychiatrists would give the same definition of ‘mania’.”</span>
+ Emanuel Mendel, <cite lang="de">Die Manie</cite>, 1881, preface, p. III. Translated from the <a href="https://books.google.com.au/books?id=ryNo63JwvfYC&amp;pg=PR3" target="_blank" rel="noopener">German</a>.</li>
+</ol>
+</template>
+<dialog id="overture" aria-label="Opening quotations. Tap or press right arrow to advance. Space pauses. Escape skips.">
+ <blockquote aria-live="polite" aria-atomic="true"></blockquote>
+</dialog>
+<script>
+(()=>{
+ const film=document.getElementById('overture'), line=film.querySelector('blockquote');
+ const quotes=[...document.getElementById('opening-notes').content.querySelectorAll('.opening-line')];
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let index, motion, paused;
+ function stop(){
+  motion?.cancel();
+  motion=null;
+  film.close();
+ }
+ function sync(){
+  if(document.hidden||paused)motion?.pause();
+  else motion?.play();
+ }
+ function show(n){
+  motion?.cancel();
+  paused=false;
+  index=n;
+  if(n===quotes.length){
+   line.textContent='';
+   if(reduced.matches)return stop();
+   motion=film.animate([{opacity:1},{opacity:0}],{duration:650,easing:'ease-in-out',fill:'both'});
+   motion.onfinish=stop;
+  }else{
+   line.textContent=quotes[n].textContent;
+   const hold=Math.max(3600,line.textContent.split(/\s+/).length*310);
+   const duration=hold+2000;
+   const frames=reduced.matches?[{opacity:1},{opacity:1}]:[
+    {opacity:0,easing:'ease-in-out'},{opacity:1,offset:950/duration},
+    {opacity:1,offset:(950+hold)/duration,easing:'ease-in-out'},
+    {opacity:0,offset:1-200/duration},{opacity:0}
+   ];
+   motion=line.animate(frames,{duration,fill:'both'});
+   motion.onfinish=()=>show(n+1);
+  }
+  sync();
+ }
+ function start(){
+  if(!film.showModal||!line.animate)return;
+  film.showModal();
+  show(0);
+ }
+ function next(){if(index===quotes.length)stop();else show(index+1)}
+ film.addEventListener('click',next);
+ film.addEventListener('cancel',stop);
+ document.addEventListener('visibilitychange',sync);
+ window.addEventListener('hashchange',()=>{if(film.open)stop()});
+ window.addEventListener('keydown',e=>{
+  if(!film.open||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(!['Escape','Tab','Enter','ArrowRight','ArrowLeft',' '].includes(e.key))return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if(e.repeat)return;
+  if(e.key==='Escape'||e.key==='Tab')stop();
+  else if(e.key===' '){paused=!paused;sync()}
+  else if(e.key==='ArrowLeft')show(Math.max(0,index-1));
+  else next();
+ },true);
+ document.addEventListener('click',e=>{
+  if(!e.target.closest('[data-replay-opening]'))return;
+  document.getElementById('panel').close();
+  start();
+ });
+ if(!location.hash||location.hash==='#cover')start();
+})();
+</script>
+
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17M14 5l7 7-7 7"/></symbol>
 <symbol id="back" viewBox="0 0 24 24"><path d="M21 12H4m6-7-7 7 7 7"/></symbol>
@@ -822,7 +922,7 @@ $('sources').onclick=()=>{
    references.push('<li><a href="#'+r.id+'">'+o.title+'</a> · '+o.src+links(o)+'</li>');
   }
  }
- modal('Sources and editions','<article class="notes">'+$('intro').innerHTML+'<h3>Objects in order of appearance</h3><ol>'+references.join('')+'</ol></article>');
+ modal('Sources and editions','<article class="notes">'+$('opening-notes').innerHTML+$('intro').innerHTML+'<h3>Objects in order of appearance</h3><ol>'+references.join('')+'</ol></article>');
 };
 $('close').onclick=()=>panel.close();
 panel.addEventListener('close',()=>inside.replaceChildren());
