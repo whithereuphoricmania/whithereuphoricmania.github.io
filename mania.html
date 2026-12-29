@@ -1396,8 +1396,9 @@ function show(id,r='all',initial=false){
  evidence.annotate(id);reminders.at(id,selected);
  nav.hidden=!idx;
  previous.href=hash(trail[Math.max(0,idx-1)],r);
- next.href=hash(trail[idx+1]||'cover',r);
- next.firstChild.nodeValue=idx===trail.length-1?'Restart ':'Next ';
+ const onward=idx===trail.length-1&&r==='all';
+ next.href=onward?'mixed-states.html':hash(trail[idx+1]||'cover',r);
+ next.firstChild.nodeValue=onward?'Mixed states ':idx===trail.length-1?'Restart ':'Next ';
  q('.position').textContent=idx+' of '+(trail.length-1);
  q('.routeTitle').textContent=r==='all'?(idx>=4?'Follow a story':'Exhibition guide'):paths[r];
  q('.pathButton').setAttribute('aria-label','Exhibition guide, '+paths[r]+', '+q('.position').textContent);
@@ -1483,7 +1484,7 @@ document.addEventListener('keydown',e=>{
  if(!dir)return;
  const group=e.target.closest('.caseSelect,.forms,.options');
  if(group){const buttons=all('button',group),b=buttons[(buttons.indexOf(e.target)+dir+buttons.length)%buttons.length];e.preventDefault();b.focus();b.click()}
- else if(dir>0||current>0){e.preventDefault();(dir>0?next:previous).click()}
+ else if(dir>0||current>0){e.preventDefault();if(!e.repeat||dir<0||next.getAttribute('href').startsWith('#'))(dir>0?next:previous).click()}
 });
 // Keep the newly uncovered lines clear of the fixed navigation on small screens.
 for(const disclosure of all('.newStop details, #stage-one details, #profiles details, #falret details, #icd details, #or details, #every-case .comparison-note details')){
