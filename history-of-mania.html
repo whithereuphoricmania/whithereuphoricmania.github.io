@@ -325,6 +325,56 @@ body[data-view=how-many] main{padding-block:clamp(1.35rem,3.3vh,3.1rem)}
  .last-question h1{font-size:3.28rem}
 }
 </style>
+<style id="earlier-stops">
+/* A reference to something the visitor has seen before. */
+:where(.room,#wt-text) .recalled{
+ display:inline; color:inherit; font:inherit; cursor:zoom-in;
+ background:none; text-underline-offset:.21em;
+ text-decoration:underline dotted #d6b37aa8 1px;
+ -webkit-box-decoration-break:clone;box-decoration-break:clone;
+}
+.last-question .copy p:nth-child(3) .recalled{color:var(--gold);white-space:nowrap}
+@media(max-width:740px){.last-question .copy p:nth-child(3) .recalled{white-space:normal}}
+:where(.room,#wt-text) .recalled:is(:hover,:focus-visible){color:#ffdda0;text-decoration:underline solid #e0bb81}
+.rr-card,.rr-panel,.rr-back{
+ --rr-gold:#ebc995;--rr-text:#e6e9e5;--rr-line:#dec08b54;--rr-face:Georgia,"Times New Roman",serif;
+ box-sizing:border-box; font:400 1rem/1.47 'Segoe UI',system-ui,sans-serif;text-align:left;color:var(--rr-text)
+}
+.rr-card[hidden],.rr-back[hidden]{display:none!important}
+.rr-card{cursor:zoom-in;position:fixed;inset:auto;z-index:1600;width:min(27rem,calc(100vw - 24px));
+ max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;padding:1.04rem 1.22rem 1.08rem;
+ background:#112327;border:1px solid #d5b17bbd;box-shadow:0 12px 44px #020809a3}
+body.rr-hover :is(#peek,#proof-preview){visibility:hidden!important;pointer-events:none}
+.rr-card *, .rr-panel *{box-sizing:border-box}
+.rr-heading{font:600 .76rem/1.4 'Segoe UI',system-ui,sans-serif;letter-spacing:.105em;color:var(--rr-gold);text-transform:uppercase}
+.rr-card .rr-title,.rr-panel .rr-title{display:block;font:400 clamp(1.4rem,2.05vw,1.75rem)/1.14 var(--rr-face);letter-spacing:-.022em;margin:.35rem 0 .52rem;color:#fff6e5;text-wrap:balance}
+.rr-text{display:block;font:400 1.03rem/1.45 "Segoe UI",system-ui,sans-serif;color:var(--rr-text);text-wrap:pretty;letter-spacing:normal}
+.rr-art{appearance:none;display:flex;width:100%;justify-content:center;border:0;padding:0;background:transparent;cursor:zoom-in;margin:.85rem auto 0}
+.rr-art .proof-window,.rr-art .sheet{margin:0 auto;box-shadow:1px 3px 10px #0003;align-self:start}
+.rr-art img{display:block}
+.rr-panel .rr-link,.rr-back a,.rr-back button{min-height:1.8rem;font:500 .98rem/1.35 'Segoe UI',system-ui,sans-serif;border:0;background:none;outline-offset:4px;text-decoration:none;cursor:pointer;padding:0;color:var(--rr-gold);display:inline-flex;align-items:center;gap:.5em}
+.rr-panel .rr-link:hover,.rr-back a:hover{color:#ffe3ae;text-decoration:underline;text-underline-offset:.25em}
+.rr-panel .rr-link{font-weight:600}
+.rr-panel{max-width:64rem;margin:0 auto 1.1rem;border-bottom:1px solid var(--rr-line);padding:.2rem 0 1.05rem;display:flex;align-items:center;justify-content:space-between;gap:1rem 1.7rem}
+.rr-panel .rr-title{font-size:1.43rem}
+.rr-panel .rr-text{max-width:59ch}
+.rr-panel .rr-link,.rr-back a{border:1px solid #d9bd876e;background:#16292d;padding:.57rem .85rem}
+.rr-panel .rr-link{flex-shrink:0}
+.rr-back{margin:0 auto .86rem;width:fit-content;max-width:100%;text-align:center;z-index:1}
+.rr-back a{font-size:.96rem;max-width:100%;text-align:left}
+#walk:has(> .rr-back:not([hidden])){display:flex;flex-direction:column;align-items:center}
+#walk>.rr-back:not([hidden])~.room{width:100%}
+#stage:has(> .rr-back:not([hidden])){grid-template-rows:auto 1fr}
+.rr-panel :focus-visible,.rr-back :focus-visible,.recalled:focus-visible{outline:2px solid #e8c189;outline-offset:3px}
+@media(max-width:740px){
+ .rr-panel{align-items:start;flex-direction:column;gap:.8rem}
+ .rr-panel .rr-link,.rr-back a{min-height:44px}
+ .rr-panel .rr-text{font-size:1rem}
+ .rr-back{margin:.38rem auto .95rem}
+}
+@media(max-height:560px){.rr-card .rr-art{display:none}}
+
+</style>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -420,6 +470,7 @@ function display(first=false){
   link.href='#how-many';link.className='return-question';link.textContent='Return to the closing question →';
   $('stage').querySelector('article').insertAdjacentElement('afterend',link);
  }else returnVisit=null;
+ reminders.at(r.id,$('stage').querySelector('article.room'));
  $('position').textContent=idx?idx+' / '+(rooms.length-1):rooms.length-1+' stops';
  $('prev').href=idx?'#'+rooms[idx-1].id:'archive.html';
  $('prev').innerHTML=icon('back')+(idx?'Back':'Collection');
@@ -516,6 +567,7 @@ $('stage').addEventListener('click',e=>{const el=e.target.closest('[data-open]')
 for(const name of ['pointerover','focusin'])$('stage').addEventListener(name,e=>{
  const el=e.target.closest('[data-open]');
  if(!el||el.contains(e.relatedTarget)||e.pointerType==='touch'||name==='focusin'&&!el.matches(':focus-visible'))return;
+ if(name==='pointerover'&&reminders.still())return;
  if(name==='pointerover'&&e.pointerType!=='mouse'&&e.pointerType!=='pen')return;
  glimpse(el)
 });
@@ -536,6 +588,262 @@ document.addEventListener('keydown',e=>{
 $('guide').onclick=()=>{const off=document.body.classList.toggle('noguide');$('guide').setAttribute('aria-pressed',String(!off));$('guide').textContent=off?'Guide off':'Guide on'};
 function resize(n){scale=Math.max(.9,Math.min(1.45,scale+n));document.documentElement.style.setProperty('--scale',scale.toFixed(2))}
 $('more').onclick=()=>resize(.1);$('less').onclick=()=>resize(-.1);
+// An earlier stop can be inspected without leaving the current page.
+// The back link is part of this history entry, so detours can be nested.
+function makeReminders(items, api) {
+ const byPlace=new Map(), e=(name,cls,text)=>{
+  const n=document.createElement(name); n.className=cls;
+  if(text!=null)n.textContent=text;
+  return n;
+ };
+ items.forEach((r,i)=>{
+  r.num=i;
+  if(!byPlace.has(r.from))byPlace.set(r.from,[]);
+  byPlace.get(r.from).push(r);
+ });
+ const card=e('div','rr-card'), ribbon=e('nav','rr-back');
+ card.hidden=ribbon.hidden=true;
+ card.id='earlier-preview';card.setAttribute('role','tooltip');
+ ribbon.setAttribute('aria-label','Return to your place');
+ document.body.append(card);
+ let owner=null,pending=null,leaving=null,current='',resetting=false,still=false;
+ const tag=(id)=>api.label(id);
+ const label=id=>tag(id).step+' · '+tag(id).title;
+ const word=t=>t?.closest?.('[data-recall]');
+ const rec=t=>items[Number(t.dataset.recall)];
+ function decorate(el,r,key,first=true){
+  el.classList.add('recalled');el.dataset.recall=String(r.num);el.dataset.original=key||r.source;
+  if(first){
+   el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-haspopup','dialog');
+   el.setAttribute('aria-label',r.phrase+' — Recall '+label(r.to)+' and view source');
+   el.setAttribute('aria-description',r.note);
+  }else{el.classList.add('rr-tail');el.setAttribute('aria-hidden','true')}
+ }
+ function splice(room,block,text,slots){
+  if(!byPlace.has(room))return;
+  const guide=!!block.closest('#wt-text');
+  for(const r of byPlace.get(room)){
+   if(!!r.guide!==guide)continue;
+   const a=text.indexOf(r.phrase),b=a+r.phrase.length;
+   if(a<0)continue;
+   const next=[];let original='';
+   for(const s of slots){
+    if(s.b<=a||s.a>=b){next.push(s);continue}
+    original=original||s.key;
+    function part(lo,hi){
+     while(lo<hi&&/\s/.test(text[lo]))lo++;
+     while(hi>lo&&/\s/.test(text[hi-1]))hi--;
+     if(!/[\p{L}\p{N}]/u.test(text.slice(lo,hi)))return;
+     next.push({...s,a:lo,b:hi,phrase:text.slice(lo,hi),id:s.id+'-'+lo,first:true});
+    }
+    if(s.a<a)part(s.a,a);
+    if(s.b>b)part(b,s.b);
+   }
+   next.push({a,b,key:original||r.source,reminder:r,first:true});
+   slots.splice(0,slots.length,...next.sort((x,y)=>x.a-y.a));
+  }
+ }
+ function bindHistory(root,id){
+  // Preserve italic type, sentence fragments, and the source of any adjacent words.
+  for(const r of byPlace.get(id)||[]){
+   const parts=root.querySelectorAll('.copy p, .guide p');
+   const p=[...parts].find(n=>n.textContent.includes(r.phrase));
+   if(!p)continue;
+   const link=[...p.querySelectorAll('a.ref')].find(n=>n.textContent.includes(r.phrase));
+   const wrap=e('span','');
+   decorate(wrap,r,link?.dataset.open);
+   if(link&&link.textContent===r.phrase){
+    wrap.append(...Array.from(link.childNodes));link.replaceWith(wrap);continue;
+   }
+   const scan=document.createTreeWalker(link||p,NodeFilter.SHOW_TEXT);
+   let text=null;
+   while(scan.nextNode())if(scan.currentNode.data.includes(r.phrase)){text=scan.currentNode;break}
+   if(!text)continue;
+   const i=text.data.indexOf(r.phrase);
+   text.splitText(i+r.phrase.length);
+   const phrase=text.splitText(i);
+   if(link){
+    const range=document.createRange();
+    range.selectNodeContents(link);range.setStartAfter(phrase);
+    const after=link.cloneNode(false);after.append(range.extractContents());
+    wrap.append(phrase);link.after(wrap);
+    if(after.textContent.trim())wrap.after(after);else wrap.after(after.textContent);
+    if(!link.textContent.trim())link.replaceWith(link.textContent);
+   }else{phrase.replaceWith(wrap);wrap.append(phrase)}
+  }
+ }
+ function clear(){
+  clearTimeout(pending);clearTimeout(leaving);
+  document.body.classList.remove('rr-hover');
+  card.hidden=true;owner=null;
+ }
+ function jump(r){
+  clear();
+  const target=api.hash(r.to);
+  const from=location.hash||api.hash(current);
+  const origin=tag(current);
+  const src={id:current,hash:from,top:scrollY,key:r.num,
+    label:origin.route?origin.route+' · '+origin.title:label(current)};
+  history.replaceState({...history.state,returnSpot:src},'',from);
+  history.pushState({exhibitBack:{here:r.to,src}},'',target);
+  api.go(target);
+ }
+ function restore(src){
+  resetting=true;
+  requestAnimationFrame(()=>{
+   if(current!==src.id){resetting=false;return}
+   const spot=document.querySelector('[data-recall="'+src.key+'"]');
+   if(spot){
+    const det=spot.closest('details');if(det)det.open=true;
+    spot.focus({preventScroll:true});
+   }
+   window.scrollTo(0,src.top);
+   if(spot&&spot.getClientRects().length){
+    const b=spot.getBoundingClientRect();
+    if(b.top<45||b.bottom>innerHeight-65)spot.scrollIntoView({block:'center',behavior:'instant'});
+   }
+   requestAnimationFrame(()=>{resetting=false});
+  })
+ }
+ window.addEventListener('hashchange',()=>{
+  const src=history.state?.returnSpot;
+  if(src&&src.id===current&&src.hash===location.hash)restore(src);
+ });
+ function routeLink(href,title,handler){
+  const a=e('a','rr-link',title);a.href=href;
+  a.addEventListener('click',event=>{
+   if(event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+   event.preventDefault();event.stopPropagation();handler();
+  });return a
+ }
+ function at(id,root){
+  clear();current=id;
+  // A different passage may have just appeared underneath a stationary pointer.
+  still=history.state?.exhibitBack?.here===id||history.state?.returnSpot?.id===id;
+  document.querySelectorAll('.rr-panel').forEach(n=>n.remove());
+  if(api.dynamic)bindHistory(root,id);
+  ribbon.remove();ribbon.replaceChildren();
+  const back=history.state?.exhibitBack;
+  if(!back||back.here!==id)return;
+  const src=back.src;
+  ribbon.hidden=false;
+  const title=src.id==='how-many'?'Return to the closing question':'Return to '+src.label;
+  ribbon.append(routeLink(src.hash,'↪  '+title,()=>history.back()));
+  root.parentElement.prepend(ribbon);
+ }
+ function build(r,isPeek){
+  const txt=e('div','rr-intro');
+  txt.append(e('span','rr-heading',(tag(r.to).other?'Complete exhibition':'Earlier')+' · '+tag(r.to).step),
+             e('span','rr-title',tag(r.to).title),e('span','rr-text',r.note));
+  if(!isPeek){
+   const jumpLabel=tag(r.to).step==='Entrance'?'Revisit the entrance':(tag(r.to).other?'Visit ':'Revisit ')+tag(r.to).step.toLowerCase();
+   const more=routeLink(api.hash(r.to),'↶  '+jumpLabel,()=>jump(r));
+   const group=e('div','rr-panel');group.append(txt,more);return group;
+  }
+  card.replaceChildren(txt);
+  const picture=api.picture(r.source);
+  if(picture){
+   const art=e('div','rr-art');
+   art.append(picture);card.append(art);
+  }
+ }
+ card.addEventListener('click',()=>{if(owner&&!getSelection()?.toString())expand(owner)});
+ function expand(t){
+  const r=rec(t);
+  const origin=r.also?[...new Set([r.source,...t.dataset.original.split('|')])].join('|'):r.source;
+  clear();api.dismiss();
+  t.focus({preventScroll:true});clear();
+  const dialog=api.inspect(origin,r);
+  if(!dialog)return;
+  dialog.querySelectorAll('.rr-panel').forEach(n=>n.remove());
+  dialog.querySelectorAll('a.revisit').forEach(n=>n.remove());
+  dialog.prepend(build(r,false));
+ }
+ function display(t,b){
+  if(!t.isConnected||!t.getClientRects().length||document.querySelector('dialog[open],#embersFilm')||getSelection()?.toString())return;
+  clear();api.dismiss();owner=t;build(rec(t),true);
+  card.hidden=false;document.body.classList.add('rr-hover');
+  const pad=13,gap=8,w=card.offsetWidth,h=card.offsetHeight;
+  let x=b.right+gap,y=b.top-h*.37;
+  if(x+w>innerWidth-pad){
+   if(b.left>w+pad+gap)x=b.left-w-gap;
+   else{
+    x=b.left+b.width/2-w/2;
+    y=innerHeight-b.bottom>h+gap+pad||b.top<innerHeight-b.bottom?b.bottom+gap:b.top-h-gap;
+   }
+  }
+  card.style.left=Math.max(pad,Math.min(x,innerWidth-w-pad))+'px';
+  card.style.top=Math.max(pad,Math.min(y,innerHeight-h-pad))+'px';
+ }
+ function enter(t,evt){
+  clearTimeout(leaving);clearTimeout(pending);
+  if(owner===t)return;
+  clear();api.dismiss();
+  const rect=evt&&[...t.getClientRects()].find(r=>r.top<=evt.clientY&&evt.clientY<=r.bottom);
+  pending=setTimeout(()=>display(t,rect||t.getBoundingClientRect()),evt?210:70);
+ }
+ function leave(){
+  clearTimeout(pending);clearTimeout(leaving);
+  leaving=setTimeout(()=>{if(!card.matches(':hover')&&!card.contains(document.activeElement))clear()},215)
+ }
+ document.addEventListener('pointermove',ev=>{
+  if(!still||ev.pointerType==='touch'||document.querySelector('dialog[open]'))return;
+  still=false;
+  const t=word(ev.target);
+  if(t)enter(t,ev);else api.wake(ev);
+ },true);
+ document.addEventListener('pointerover',ev=>{
+  if(still||ev.pointerType==='touch')return;
+  if(card.contains(ev.target)){clearTimeout(leaving);api.dismiss();return}
+  const t=word(ev.target);
+  if(t&&!t.contains(ev.relatedTarget))enter(t,ev)
+ },true);
+ document.addEventListener('pointerout',ev=>{
+  if(ev.pointerType==='touch')return;
+  if(card.contains(ev.relatedTarget)||owner?.contains(ev.relatedTarget))return;
+  if(word(ev.target)||card.contains(ev.target))leave()
+ },true);
+ document.addEventListener('focusin',ev=>{
+  const t=word(ev.target);
+  if(t&&!resetting&&t.matches(':focus-visible'))enter(t);
+  else if(!card.contains(ev.target))clear();
+ },true);
+ document.addEventListener('focusout',ev=>{
+  if(card.contains(ev.relatedTarget))return;
+  if(word(ev.target)||card.contains(ev.target))leave()
+ },true);
+ document.addEventListener('keydown',ev=>{
+  const t=word(ev.target);
+  if(t&&['Enter',' '].includes(ev.key)&&!ev.repeat){
+   ev.preventDefault();ev.stopPropagation();expand(t)
+  }else if(ev.key==='Escape'&&owner){
+   const t=owner;const was=card.contains(document.activeElement);
+   clear();if(was){t.focus({preventScroll:true});clear()}
+  }
+ },true);
+ document.addEventListener('click',ev=>{
+  const t=word(ev.target);
+  if(!t||ev.defaultPrevented||ev.button||getSelection()?.toString())return;
+  ev.preventDefault();ev.stopPropagation();expand(t)
+ },true);
+ document.addEventListener('scroll',ev=>{if(!card.contains(ev.target))clear()},true);
+ window.addEventListener('resize',clear);
+ return {at,splice,decorate,still:()=>still}
+}
+
+const reminders=makeReminders([{"from":"letters","to":"febrile","phrase":"the woman on Thasos","note":"Where Adams gives us “despondency”, Daremberg gives us outbursts of anger. Both translations record a slight fever.","source":"slight"},{"from":"without","to":"two-words","phrase":"Remember the line that opened the exhibition?","note":"Aretaeus called melancholy “the commencement and a part of mania”. We came in halfway through his sentence.","source":"commence"},{"from":"similarities","to":"crown","phrase":"the crown in the market","note":"Aretaeus described people who danced night and day and went to market wearing a crown, as if they had won a contest.","source":"joy"},{"from":"march","to":"third-night","phrase":"the woman on Thasos","note":"On the third night she broke into a sweat. Her fever was gone, she slept and the writer found her “quite collected”.","source":"third"},{"from":"double","to":"meduse","phrase":"Esquirol’s paragraph","note":"When her bed caught fire, Mme de S. was in a fury within fifteen minutes. After the wreck of the Méduse, her next attack came the following year.","source":"bed"},{"from":"recurrence","to":"fifteen","phrase":"Remember the man with fifteen days of fury each year?","note":"For the other eleven and a half months, Pinel described him as perfectly calm.","source":"fifteen"},{"from":"post-febrile","to":"march","phrase":"In Esquirol’s account, the fever subsides and mania begins.","note":"In February there was delirium with signs of fever. In March the fever disappeared and, in the English translation, “mania bursts forth”.","source":"burst"},{"from":"after","to":"third-night","phrase":"The woman on Thasos","note":"On her first night the fever was slight. By the third day it was acute. That night she broke into a sweat and the fever left her.","source":"third"},{"from":"after","to":"six-attacks","phrase":"For Mme de S., we can follow six attacks.","note":"At forty-five Mme de S. had her sixth attack. In the last two, the melancholy that followed the mania had lasted much longer.","source":"six"},{"from":"how-many","to":"dealces","phrase":"the wife of Dealces","note":"She was the second woman we met on Thasos. The writer recorded “tears, and again laughter”. She died on the twenty-first day.","source":"other-night"},{"from":"how-many","to":"and-or","phrase":"mania alone, depression alone, or both","note":"Of Kraepelin’s 899 patients, 149 had shown mania alone, 440 depression alone and 310 both. Most of these histories were still unfolding.","source":"either"},{"from":"how-many","to":"bipolar-ii","phrase":"bipolar II","note":"Dunner, Gershon and Goodwin described recurrent depression with periods of hypomania. They asked whether this group should be studied separately.","source":"dunner"},{"from":"how-many","to":"two-poles","phrase":"Catatonia","note":"In Kahlbaum’s account, melancholia could give way to mania and then to stupor. One or more stages could be missing.","source":"katatonie"},{"from":"how-many","to":"two-poles","phrase":"Cycloid psychosis","note":"Leonhard’s three pairs were anxiety and happiness, excitement and inhibition in confusion, and excessive movement and stillness.","source":"cycloid"},{"from":"how-many","to":"gout","phrase":"Gout?","note":"Dickson’s patient had alternating attacks of mania, gout in his big toe and bronchitis. At Bethlem another man greeted the return of gout as an old friend.","source":"toe"}],{
+ dynamic:true,
+ label:id=>({title:plain(rooms.find(r=>r.id===id).title),step:'Stop '+rooms.findIndex(r=>r.id===id)}),
+ hash:id=>'#'+id,go:()=>display(false),dismiss:hide,
+ wake(ev){
+  const t=ev.target.closest('#stage [data-open]');if(t)glimpse(t);
+ },
+ picture(key){
+  const obj=refs[key];if(!obj?.file)return null;
+  const t=document.createElement('template');t.innerHTML=sheet(obj,false,true,Math.min(156,innerHeight*.215));return t.content.firstElementChild
+ },
+ inspect(key){inspect(key);return inside}
+});
 display(true);
 </script>
 </body></html>
