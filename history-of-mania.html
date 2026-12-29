@@ -546,12 +546,17 @@ body.in-part #walk .chapter{padding:clamp(2rem,6vh,5rem) var(--pad)}
 }
 #overture[open]{display:grid;place-items:center}
 #overture::backdrop{background:transparent;backdrop-filter:none}
-#overture blockquote{
+#overture figure{
+ display:block;
  width:min(83vw,23em);margin:auto;padding:.75em 0;
  font:400 clamp(1.52rem,min(3.55vw,6.2vh),3.5rem)/1.36 var(--serif);
  letter-spacing:-.012em;text-wrap:balance;
 }
-@media(max-height:400px){#overture blockquote{font-size:clamp(1rem,5.6vh,1.52rem)}}
+#overture figcaption{
+ display:block;margin:1.35em 0 0;color:#c9c2b7;
+ font:400 max(1rem,.5em)/1.35 var(--serif);letter-spacing:.035em;
+}
+@media(max-height:400px){#overture figure{font-size:clamp(1rem,5.6vh,1.52rem)}}
 .notes .opening-line{display:block;margin-bottom:.35rem;font:1.32rem/1.4 var(--serif);color:var(--ink)}
 .notes [data-replay-opening]{color:var(--gold);text-decoration:underline;text-underline-offset:.22em}
 </style>
@@ -560,20 +565,21 @@ body.in-part #walk .chapter{padding:clamp(2rem,6vh,5rem) var(--pad)}
 <p><button type="button" data-replay-opening>Replay the opening</button> · Tap or press → to advance, Space to pause, Esc to skip.</p>
 <ol>
  <li><span class="opening-line">“Great is the confusion surrounding the word ‘mania’, already a very vague term among the Greeks.”</span>
- Joseph Guislain, <cite lang="fr">Leçons orales sur les phrénopathies</cite>, vol. I, 1852, p. 81. Translated from the <a href="https://archive.org/download/b21292255/page/n88.jpg" target="_blank" rel="noopener">French</a>.</li>
+ <span class="author">Joseph Guislain</span>, <cite lang="fr">Leçons orales sur les phrénopathies</cite>, vol. I, <time>1852</time>, p. 81. Translated from the <a href="https://archive.org/download/b21292255/page/n88.jpg" target="_blank" rel="noopener">French</a>.</li>
  <li><span class="opening-line">“… the term mania, which will, in these pages, be employed only in its modern and more restricted sense.”</span>
- Robert Thomas, <cite>The Modern Practice of Physic</cite>, 11th edition, revised by Algernon Frampton, vol. II, 1853, <a href="https://archive.org/details/b24907741_0002/page/1/mode/1up" target="_blank" rel="noopener">p. 1</a>. The quotation on the entrance page comes from the same paragraph.</li>
+ <span class="author">Robert Thomas</span>, <cite>The Modern Practice of Physic</cite>, 11th edition, revised by Algernon Frampton, vol. II, <time>1853</time>, <a href="https://archive.org/details/b24907741_0002/page/1/mode/1up" target="_blank" rel="noopener">p. 1</a>. The quotation on the entrance page comes from the same paragraph.</li>
  <li><span class="opening-line">“Scarcely two psychiatrists would give the same definition of ‘mania’.”</span>
- Emanuel Mendel, <cite lang="de">Die Manie</cite>, 1881, preface, p. III. Translated from the <a href="https://books.google.com.au/books?id=ryNo63JwvfYC&amp;pg=PR3" target="_blank" rel="noopener">German</a>.</li>
+ <span class="author">Emanuel Mendel</span>, <cite lang="de">Die Manie</cite>, <time>1881</time>, preface, p. III. Translated from the <a href="https://books.google.com.au/books?id=ryNo63JwvfYC&amp;pg=PR3" target="_blank" rel="noopener">German</a>.</li>
 </ol>
 </template>
 <dialog id="overture" aria-label="Opening quotations. Tap or press right arrow to advance. Space pauses. Escape skips.">
- <blockquote aria-live="polite" aria-atomic="true"></blockquote>
+ <figure aria-live="polite" aria-atomic="true"><blockquote></blockquote><figcaption></figcaption></figure>
 </dialog>
 <script>
 (()=>{
- const film=document.getElementById('overture'), line=film.querySelector('blockquote');
- const quotes=[...document.getElementById('opening-notes').content.querySelectorAll('.opening-line')];
+ const film=document.getElementById('overture'), card=film.querySelector('figure');
+ const line=card.querySelector('blockquote'), credit=card.querySelector('figcaption');
+ const quotes=document.getElementById('opening-notes').content.querySelectorAll('li');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let index, motion, paused;
  function stop(){
@@ -590,12 +596,14 @@ body.in-part #walk .chapter{padding:clamp(2rem,6vh,5rem) var(--pad)}
   paused=false;
   index=n;
   if(n===quotes.length){
-   line.textContent='';
+   line.textContent=credit.textContent='';
    if(reduced.matches)return stop();
    motion=film.animate([{opacity:1},{opacity:0}],{duration:650,easing:'ease-in-out',fill:'both'});
    motion.onfinish=stop;
   }else{
-   line.textContent=quotes[n].textContent;
+   const source=quotes[n];
+   line.textContent=source.querySelector('.opening-line').textContent;
+   credit.textContent=source.querySelector('.author').textContent+', '+source.querySelector('time').textContent;
    const hold=Math.max(3600,line.textContent.split(/\s+/).length*310);
    const duration=hold+2000;
    const frames=reduced.matches?[{opacity:1},{opacity:1}]:[
@@ -603,13 +611,13 @@ body.in-part #walk .chapter{padding:clamp(2rem,6vh,5rem) var(--pad)}
     {opacity:1,offset:(950+hold)/duration,easing:'ease-in-out'},
     {opacity:0,offset:1-200/duration},{opacity:0}
    ];
-   motion=line.animate(frames,{duration,fill:'both'});
+   motion=card.animate(frames,{duration,fill:'both'});
    motion.onfinish=()=>show(n+1);
   }
   sync();
  }
  function start(){
-  if(!film.showModal||!line.animate)return;
+  if(!film.showModal||!card.animate)return;
   film.showModal();
   show(0);
  }
