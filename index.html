@@ -623,7 +623,7 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
  .large .film .film-next button{font-size:1.1rem;padding:.72em 1em}
  .large .film .film-grid{margin-top:1.15rem}
 }
-.film #readClip{position:absolute;left:clamp(.5rem,2vw,2rem);top:clamp(.65rem,2vh,1.45rem);padding:0 .25rem;min-height:48px;color:#dfd5c6;text-decoration:underline;text-underline-offset:.21em;font-size:1rem;z-index:3}
+.film #filmLinks{position:absolute;left:clamp(.5rem,2vw,2rem);top:clamp(.65rem,2vh,1.45rem);padding:0 .25rem;min-height:48px;color:#dfd5c6;display:flex;align-items:center;gap:clamp(1rem,2.2vw,2rem);font-size:1rem;z-index:3}
 #clipDigest{width:min(42rem,94vw);max-height:90dvh;color:var(--ink);background:#15120f;padding:clamp(1.2rem,4vw,2.3rem);border:1px solid #8f7857;border-radius:1rem;line-height:1.5}
 #clipDigest::backdrop{background:#000b}
 #clipDigest p{margin:1.15rem 0}
@@ -631,19 +631,34 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
 #clipDigest strong{font-weight:600;color:var(--gold)}
 @media(max-width:840px){.film .opening{align-items:center}.film-next{width:100%}}
 @media(max-width:600px){
- .film #readClip{top:.28rem;left:.6rem;font-size:clamp(16px,1rem,20px)}
+ .film #filmLinks{top:.28rem;left:.6rem;font-size:clamp(16px,1rem,20px)}
  .film:not(.prologue){padding-top:max(3.3rem,60px)}
  .compose .desk-base{gap:.45rem}
  .prompts.compact .options{gap:.34rem}
  .prompts.compact .options button{font-size:clamp(17px,1rem,21px)}
 }
-@media(max-width:380px){.film #readClip{font-size:16px;left:.25rem}}
+@media(max-width:380px){.film #filmLinks{font-size:16px;left:.25rem}}
 @media(max-height:520px){
  .prompts.compact .subline{display:none}
  .prompts.compact .response-space{padding:.28rem 0}
  .prompts.compact .options button{min-height:48px}
  .prompts.compact{padding-top:58px}
  .prompts.compact #promptTitle{position:absolute;top:14px;left:calc(5vw + 5.7rem);right:5vw;font-size:.85rem}
+}
+@media(max-width:840px), (max-height:650px){
+ .scene.film:not(.prologue){padding-top:max(3.8rem,64px)}
+}
+#filmLinks :is(a,button){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;line-height:1.25}
+#filmLinks :is(a,button):hover{color:var(--gold)}
+#readClip span:last-child{display:none}
+@media(max-width:36rem){
+ #projectLink span{display:none}
+ .film #filmLinks{gap:1rem}
+}
+@media(max-width:25rem){
+ #readClip span:first-child{display:none}
+ #readClip span:last-child{display:inline}
+ .film #filmLinks{font-size:16px;gap:.9rem}
 }
 </style>
 </head>
@@ -687,7 +702,10 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
         <button id="replayClip" class="quiet" hidden>Watch again</button>
       </div>
     </div>
-    <button type="button" class="film-extra" id="readClip" aria-haspopup="dialog">Read summary</button>
+    <nav id="filmLinks" class="film-extra" aria-label="Project information">
+      <button type="button" id="readClip" aria-label="Read summary" aria-haspopup="dialog"><span>Read summary</span><span>Summary</span></button>
+      <a href="about.html" id="projectLink" aria-label="About the project" target="_blank" rel="noopener noreferrer">About<span>&nbsp;the project</span></a>
+    </nav>
     <div id="access" class="film-extra">
       <div class="sizes" role="group" aria-label="Text size">
         <button type="button" id="smaller" aria-label="Decrease text size" title="Decrease text size">A−</button>
@@ -701,7 +719,7 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
     <div class="copy">
       
       <h2 tabindex="-1" id="permtitle">How may we share your contribution?</h2>
-      <p id="sharingIntro">This archive is being created for all humanity. Published contributions are freely available to everyone, everywhere, to view and share under the project's <a href="/licensing.html" target="_blank" rel="noopener noreferrer">Creative Commons licence</a>.</p>
+      <p id="sharingIntro">This archive is being created for all humanity. Published contributions are freely available to everyone, everywhere, to view and share under the project's <a href="licensing.html" target="_blank" rel="noopener noreferrer">Creative Commons licence</a>.</p>
       <fieldset id="permissionList" aria-labelledby="permtitle" aria-describedby="sharingIntro">
         <label><input type="radio" value="named" name="permission" autocomplete="off"><span><b>Publish with my name</b><small>I wish to share my recollections with humanity under my own name.</small></span></label>
         <label><input type="radio" value="unnamed" name="permission" autocomplete="off"><span><b>Publish without my name</b><small>I wish to share my recollections with humanity without being named.</small></span></label>
@@ -873,7 +891,7 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
     <p id="thanksNote"></p>
     <p>To correct or withdraw your reply, <a href="mailto:whithereuphoricmania@gmail.com">contact Peter</a>.</p>
     <p class="note" id="reference"></p>
-      <p class="note"><a href="/archive.html">View the collection</a></p>
+      <p class="note"><a href="archive.html">View the collection</a></p>
     <button class="primary" id="restart">Return to the beginning</button>
   </section>
 </main>
@@ -897,8 +915,8 @@ body:has(.film.prologue:not([hidden])) #beam{animation:projector 4.42s cubic-bez
   <div class="dialog-top"><h2 id="infoTitle">About the project</h2><button class="close" aria-label="Close project information"><svg class="i" aria-hidden="true"><use href="#close"/></svg></button></div>
   <div class="inside prose">
     <nav class="sharingLinks" aria-label="Project pages">
-      <a href="/about.html" target="_blank" rel="noopener noreferrer">About the project</a>
-      <a href="/licensing.html" target="_blank" rel="noopener noreferrer">Licensing and sharing</a>
+      <a href="about.html" target="_blank" rel="noopener noreferrer">About the project</a>
+      <a href="licensing.html" target="_blank" rel="noopener noreferrer">Licensing and sharing</a>
     </nav>
     <p>I’m Peter Grace. I’m collecting first-hand recollections from practising and retired psychiatrists about the ways mania presented at different points in their careers.</p>
     <p>David Dunner’s interview with Joseph Goldberg prompted this project. They recall patients with striking grandiosity and expansiveness. I’d love to hear what you saw in your own practice, including where your experience differed from theirs.</p>
@@ -1299,6 +1317,7 @@ document.querySelectorAll('input[name="permission"]').forEach(field=>{
 });
 
 on("moreInfo",()=>info());
+on("projectLink",()=>{if(running)tellClip("pauseVideo");});
 on("readClip",()=>{
   if(running)tellClip("pauseVideo");
   byId("clipDigest").showModal();
@@ -1652,7 +1671,7 @@ function revealFilm(instant=false){
     {clipPath:"inset(27% 0)",opacity:.85,filter:"brightness(.50) saturate(.6)",transform:"scale(1.02)",offset:.43},
     {clipPath:"inset(0% 0)",opacity:1,filter:"brightness(1) saturate(1)",transform:"scale(1)"}
   ],1470,1030,"cubic-bezier(.45,0,.16,1)");
-  for(const [selector,delay] of [[".opening .eyebrow",1280],[".opening h1",1340],[".invitation",1460],[".film-next",1580],["#access",1660],["#readClip",1660]]){
+  for(const [selector,delay] of [[".opening .eyebrow",1280],[".opening h1",1340],[".invitation",1460],[".film-next",1580],["#access",1660],["#filmLinks",1660]]){
     playShot(filmScene.querySelector(selector),[
       {opacity:0,filter:"blur(4px)",transform:"translateY(16px)"},
       {opacity:1,filter:"blur(0)",transform:"translateY(0)"}

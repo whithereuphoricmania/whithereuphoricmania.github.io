@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Peter Grace invites psychiatrists to share what they remember of mania and hypomania in this independent oral history project.">
+<meta name="description" content="Peter Grace introduces an oral history of mania and hypomania, explains how to contribute and remembers Tom Ban (1929–2022).">
 <title>About the project · Has Mania Changed?</title>
 <style>
 :root{--ink:#f9f4ec;--gold:#edc893;--muted:#d1cac1;--rule:#d7b38152;--zoom:1;
@@ -79,11 +79,74 @@ footer a[aria-current]{color:var(--gold);text-decoration:none}
   .primary{padding-inline:1.1em}
 }
 @media(forced-colors:active){a,button{outline:1px solid currentColor}}
+/* One reading page, with direct links to the project, Peter's introduction and the dedication. */
+.prologue{padding-block:clamp(1.45rem,5vh,4.4rem) 1.5rem}
+.prologue .lead{max-width:49ch;font-size:clamp(1.38rem,calc(2vw * var(--zoom)),1.68rem)}
+.contents{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.15rem clamp(1.1rem,3vw,2.4rem);margin:1.85rem auto 0;font-size:1.1rem}
+.contents a{display:flex;align-items:center;min-height:48px;justify-content:center;line-height:1.35;text-decoration-color:#e0b77977}
+.contents a:hover,.tribute a:hover,#about-me a:hover{text-decoration-color:currentColor}
+section:focus{outline:0}
+section:focus-visible h2{text-decoration:underline;text-decoration-color:#edc89399;text-decoration-thickness:.06em;text-underline-offset:.19em}
+.interview{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.1rem .85rem}
+.interview span{font-variant-numeric:tabular-nums;color:var(--muted);font-size:1.05rem}
+#project figure{margin-block:1.6rem .15rem}
+#project blockquote{line-height:1.16}
+#project figcaption{margin-top:1rem}
+#about-me a,.tribute a{color:inherit;text-decoration-color:#edc893a8}
+#tom-ban{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,40rem);
+  grid-template-areas:"photo heading" "photo letter";column-gap:clamp(2rem,5vw,4rem);
+  justify-content:center;position:relative;max-width:100%;border-bottom:1px solid var(--rule);
+  padding-block:clamp(3.1rem,6.2vw,5.8rem)}
+#tom-ban::before{content:"";pointer-events:none;position:absolute;inset:0;background:radial-gradient(ellipse 65% 75% at 22% 40%,#9453251b,transparent);z-index:-1}
+#tom-ban header{grid-area:heading;margin-bottom:1.45rem}
+#tom-ban h2{margin-bottom:.45rem}
+#tom-ban h2 em{display:inline-block}
+#tom-ban .dates{font:400 1.56rem/1.35 Georgia,"Times New Roman",serif;color:var(--gold);letter-spacing:.04em}
+.portrait{grid-area:photo;width:min(100%,14rem,260px);margin:0 auto;align-self:start;padding:.38rem 0 0}
+.portrait img{display:block;width:100%;height:auto;outline:1px solid #ebc99670;outline-offset:5px;box-shadow:0 14px 36px #0007}
+.portrait figcaption{letter-spacing:0;text-transform:none;font-size:.94rem;font-weight:400;line-height:1.53;text-wrap:pretty;color:var(--muted);margin:1.35rem 0 0}
+.portrait a{color:inherit}
+.tribute{grid-area:letter}
+.tribute .promise{color:var(--gold);font:italic 400 clamp(1.55rem,calc(2.25vw * var(--zoom)),1.88rem)/1.36 Georgia,"Times New Roman",serif;letter-spacing:-.02em;text-wrap:balance;margin-top:1.7rem}
+#taking-part{border-top:0}
+@media(max-width:50rem){
+  #tom-ban{display:flex;flex-direction:column;align-items:center;gap:1.65rem}
+  #tom-ban header{text-align:center;margin:0}
+  .portrait{width:min(100%,17rem,300px)}
+  .portrait img{width:min(70%,12rem,200px);margin-inline:auto}
+  .portrait figcaption{margin-inline:0;font-size:.92rem}
+  .tribute{width:min(100%,44rem)}
+}
+@media(max-width:40rem){
+ .contents{display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem;font-size:1.04rem;margin-top:1.3rem}
+ .contents a{padding:.35rem 0;text-wrap:balance}
+ .prologue{padding-bottom:1.15rem}
+ .prologue .lead{font-size:1.31rem}
+ h1{font-size:clamp(2.15rem,calc(9vw * var(--zoom)),2.65rem)}
+}
+@media(max-width:340px){
+ .contents{grid-template-columns:1fr}
+}
+@media print{
+  .contents,.sizes,footer,.actions{display:none}
+  body{color:black;background:white;padding:0}
+  body::before,#tom-ban::before{display:none}
+  :root{color-scheme:light;--gold:#563814;--muted:#333;--ink:#111;--rule:#999}
+  section p,.lead{color:#111}
+  .portrait,blockquote,h2{break-inside:avoid;break-after:avoid}
+}
+
+/* Keep the question and its time reference together on wide screens. */
+@media (min-width:55rem){
+ .prologue h1{max-width:none;font-size:clamp(3.1rem,calc(5.2vw * var(--zoom)),5rem)}
+ .prologue h1 em{display:block}
+}
+@media print{body,html{background:white}}
 </style>
 </head>
-<body>
+<body id="top">
 <header>
-  <a class="brand" href="/">Has Mania <em>Changed?</em></a>
+  <a class="brand" href="index.html">Has Mania <em>Changed?</em></a>
   <div class="sizes" role="group" aria-label="Text size" id="sizes" hidden>
     <button id="smaller" aria-label="Decrease text size" title="Decrease text size">A−</button>
     <button id="larger" aria-label="Increase text size" title="Increase text size">A+</button>
@@ -91,58 +154,94 @@ footer a[aria-current]{color:var(--gold);text-decoration:none}
   </div>
 </header>
 <main>
-    <header class="prologue">
-      <p class="eyebrow">About the project</p>
-      <h1>What did mania look like <em>when you began?</em></h1>
-      <p class="lead">I’m Peter Grace. For this independent oral history, I’m asking practising and retired psychiatrists to recall their earliest encounters with mania and compare them with what they saw later in their careers.</p>
+  <header class="prologue">
+    <p class="eyebrow">About the project</p>
+    <h1>What did mania look like <em>when you began?</em></h1>
+    <p class="lead">For this independent oral history, I’m asking practising and retired psychiatrists to recall their earliest encounters with mania and hypomania and compare them with what they saw later in their careers.</p>
+    <nav class="contents" aria-label="On this page">
+      <a href="#project">The project</a>
+      <a href="#about-me">About me</a>
+      <a href="#tom-ban">In memory of Tom Ban</a>
+      <a href="#taking-part">Taking part</a>
+    </nav>
+  </header>
+
+  <section id="project" tabindex="-1" aria-labelledby="project-title">
+    <h2 id="project-title">Where the question began</h2>
+    <p>In an interview with Dr Joseph Goldberg, Dr David Dunner recalled the striking grandiosity and expansiveness of some of the patients he saw early in his career. One remark stayed with me.</p>
+    <figure>
+      <blockquote cite="https://www.youtube.com/watch?v=YMgJVgCWy_4&amp;t=1452s">“Mania has changed so it’s more <em>irritable and paranoid.</em>”</blockquote>
+      <figcaption>David L. Dunner, MD</figcaption>
+    </figure>
+    <p class="interview"><a href="https://www.youtube.com/watch?v=YMgJVgCWy_4&amp;t=1452s">Watch the exchange on YouTube</a> <span>24:12–26:20</span></p>
+    <p>It made me wonder about the patients whose most striking feature was sheer elation. Did psychiatrists see that kind of mania more often in the past? I’d like to hear from people who can draw on decades of practice while we still have the chance to ask them.</p>
+  </section>
+
+  <section id="about-me" tabindex="-1" aria-labelledby="about-me-title">
+    <h2 id="about-me-title">About me</h2>
+    <p>My name is Peter Grace. I’m a family carer peer support worker and an undergraduate psychology student from Melbourne, Australia.</p>
+    <p>Part of my inspiration for creating this project is the belief that individual qualitative observations are important and that, when carefully made and systematically recorded, they can contribute to mankind’s scientific understanding of the world.</p>
+    <p>I’m particularly interested in questions about the major psychoses because, like the late <a href="https://doi.org/10.1093/ijnp/pyae012">Brian Leonard</a>, Emeritus Professor of Pharmacology at the University of Galway in Ireland, I believe mental illnesses are the worst illnesses of all.</p>
+    <p>I was also moved to create this project by the teachings of Karl Kahlbaum and Emil Kraepelin concerning the course of illness. Kraepelin traced the course of illness in individual patients and studied its manifestations across generations of the same families.</p>
+    <p>Tom Ban and Edward Shorter sensitised me to the need to do much the same thing on a longer timescale, charting the course of an illness through the historical record.</p>
+  </section>
+
+  <section id="tom-ban" tabindex="-1" aria-labelledby="ban-title">
+    <header>
+      <h2 id="ban-title">In memory of <em>Tom Ban</em></h2>
+      <p class="dates"><i>1929–2022</i></p>
     </header>
-    <section>
-      <h2>Where the question began</h2>
-      <p>In an interview with Dr Joseph Goldberg, Dr David Dunner recalled the striking grandiosity and expansiveness of some of the patients he saw early in his career. One remark stayed with me.</p>
-      <figure>
-        <blockquote cite="https://www.youtube.com/watch?v=YMgJVgCWy_4&amp;t=1452s">“Mania has changed so it’s more <em>irritable and paranoid.</em>”</blockquote>
-        <figcaption>David L. Dunner, MD</figcaption>
-      </figure>
-      <p><a href="https://www.youtube.com/watch?v=YMgJVgCWy_4&amp;t=1452s">Watch the exchange on YouTube</a> from 24:12 to 26:20.</p>
-      <p>It made me wonder about the patients whose most striking feature was sheer elation. Did psychiatrists see that kind of mania more often in the past? I’d like to hear from people who can draw on decades of practice while we still have the chance to ask them.</p>
-    </section>
-    <section>
-      <h2>Five prompts, one recollection</h2>
-      <p>If one of these questions brings a memory back, start there. Tell the story in your own way. There’s no need to answer all five.</p>
-      <ol class="prompts">
-        <li>Has predominantly euphoric mania become less common?</li>
-        <li>Have you seen paranoia more often during mania?</li>
-        <li>Has irritable or dysphoric mania become more common?</li>
-        <li>Have mixed states become more common in your experience?</li>
-        <li>Have you seen more “dark” hypomania, with increased energy alongside irritability or dysphoria?</li>
-      </ol>
-      <p>If you noticed a change, when did it first strike you? A detail about the ward or clinic where you worked might help someone picture what you saw. If your experience differed from Dunner’s, I’d like to hear that too.</p>
-    </section>
-    <section>
-      <h2>What can memory tell us?</h2>
-      <p>I deliberately begin with Dunner’s observation. Hearing it may bring particular memories to the fore, and people choose for themselves whether to respond.</p>
-      <p>Each account tells us what one person remembers seeing, in a particular place and time. Together, the accounts may suggest questions worth investigating. They cannot establish how common a presentation was across the population, whether its frequency changed or what caused a change.</p>
-      <p>The archive records clinical history. It offers no medical advice.</p>
-    </section>
-    <section>
-      <h2>Adding your voice</h2>
-<p>You can write, record your voice or make a video. I'll ask when you began seeing patients with mania, which country you practised in and whether you saw inpatients, outpatients or both. A decade is fine. You can also name a city, region or place of practice.</p>
-<p>You choose whether your name appears. Either way, I'll ask for an email address so I can follow up or help with your response. Your email stays private.</p>
-<p>Each published account gets a permanent number so readers can find and cite it. Please leave out anything that could identify a patient.</p>
-      <div class="actions">
-        <a class="primary" href="/">Share your recollection</a>
-        <a href="/archive.html">View the collection</a>
-      </div>
-      <p>I want everyone to have free access to this history. If you would like to help preserve or exhibit it, read <a href="/licensing.html">how the archive is shared</a>.</p>
-      <p>For questions, corrections or withdrawal requests, email me at <a href="mailto:whithereuphoricmania@gmail.com">whithereuphoricmania@gmail.com</a>.</p>
-    </section>
+    <figure class="portrait">
+      <img width="284" height="369" alt="Tom Ban in a dark suit and tie, smiling slightly." src="data:image/jpeg;base64,/9j/2wBDAAIBAQEBAQIBAQECAgICAgQDAgICAgUEBAMEBgUGBgYFBgYGBwkIBgcJBwYGCAsICQoKCgoKBggLDAsKDAkKCgr/2wBDAQICAgICAgUDAwUKBwYHCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgr/wAARCAFxARwDASIAAhEBAxEB/8QAHgAAAgICAwEBAAAAAAAAAAAAAAIBAwYHBAUICQr/xAA+EAABAwMDAgQFAwIEBgEFAQABAAIDBAURBhIhBzEIMkFRCRMiYXEUgZEjoUJSwdEVJDNiseFDChYXY3KC/8QAGwEBAAIDAQEAAAAAAAAAAAAAAAMGAgQFAQf/xAArEQACAgICAgECBgMBAQAAAAAAAQIDBBEFEiExEyIyBjNBUWFxFCNCNCT/2gAMAwEAAhEDEQA/APgGCRwCjJ9yhCGD9gQCckKMD2ClCGS9EYHsEYHsFKEPSMD2CMD2ClSDg8hDB72SeCAOFc0kNGCqQdzspsn3Qmq9lu4+6jJ9yob5VKdexvLrr0Q9zgOHH+UhJ7kqXHJUEs28nlZKtmjdJN6K3BpOcfyowPYJnPbxjCgkE5ATq0RRIwPYIwPYKUJ8bZn2RGB7BGB7BShOrR4RgewRgewUoWIAtbtH0j+EjvMrD5Qq3+YoCWYcMYGU7mAAcBJF3VknogFAbzkfhRHGHdypPYqGeUJ93gLwxnMaABgJcD2CkknuUJGL2eykiRgNxhDmtz5sKWxgnJcpcxocQXcqVyUEIwb8iENz7/soAG48J3NaGjBSkDPCi7tsylDqQ0Db2U4Hsn2t/wAo/hGB7BZuaaIl7EQhCwMgQhCAgvAOFG8exUP8xQGkoBtwxuUNcS7unbH9OM/yFIiGf9ghnGtsGOA7hM54zjb3UiJoHIQ9reDgITKHUdgwzJCrMjd2CCma4lu3PooZCS4juvXLqjPcprSLYab9Q3cwgJJKRxeYyO3qsg0xom9X2ZrLdQvkycENatqaU8IurL9GyeqoJIWO/wARblalubCBs1cdZcaKNFtGNwP5Sup3gZ2lerLf4BZJIQ+quoGfUxhdzTfD8tTqcyHUDSQOGfKC13ydfZG2uGsUDxuY3jgtUtic5emtYeCK4W5jzRRvc3/M2MLWOqPDprCwbnMopXbf+3lbkOSqktGnZxVsPJrIseMjCRpdkNKyWq6e6npHkz26UD1yxdPV2irpHH51O9pB5Japf8iufo0p49kDhl4BwoDsv78Jp2EO3Dt+Em04BavSAcNcfVKWHPf+U7XbRjCgnJzhATDGdyaRhwEQ+ZPJ6LyXo9XspIwcFDWE5wiV+HYCgyOJw3+yyieSJEcpHA490zPo+l45HuradjyAHDhTJStdKSHH8YXsrEjKuudnhENpXyN+ewgAdwobSyuGSR+4XJEUkcDoRnLu3CrmZNCwBrXZ91jG2D9nssfJg/BRLTSRgOJ/hVEkEjb/AGV80k5YA7/yqtrieQpesJ+iNKz/AKAFzuQCjLvcpo3AN7BK45OVhJaRJ0johQ7ypWk7u6n/AB4WJgS3yqVLQOePRQXAEApH2HFpbFcwnkJ4YnPACtBi2cs5x7J6La5wAHIPZeSfUypi7Z9RoaGSQ4a0nH2Uy0dRE7mA498LYvTnp7c79D8ylpRJkdg3JC7fWnS2qs9q+ZWUToSWk5cxcqzl8Su9VTf1F0q/C9z4z/I7Gn3t24yD98JXh5GQ3j0XKrYzT1ZYDuaDjgJKWnqa2YMp43HccYwujGe47KxOuat6Fdvp5ampETY3En0AW0+l3RyTUuySellaC7/J91z+iHR43q5Mkr4gASMEhez+kHQKlZRxvooIyBjJDfuuVyHI11VOK9nW47jJ2z+owXpF4e7baoI3soNziAcmPlb1090wlqmsooaZ0bcDBDFtjp70lgpKSPdTjhvo3sthW7p/TRsa8RtBx32jKqtnIzaLdjcbGk0FdOk1VSW/+kXOOOFic3TvUUdSZB80NHccr03cdKPy5rGlwB9l0t003OyM7KQZPHDVzbOQmpHTWHBo8511tuEET6aqpN7Qf8QK6yo0Jb7vF/zVs83f+mt9Vmi6qR5L6NoaT6sXHn0VC2P6ohn7NXQx85y0Q28bCaPNt+8POnbhTvljt48p4+UP9lonqx4axSCR9JQvwMnhn2XvyPSTeYWtGD7hcHUfSOG52x4/SNc4nj6AupRyUozUSpcpg/FvqfIXW2hbhYKt7XUkjWMznLSsaIbtG3svdPis8PtTbKGtq4KHaRCTkRAei8QXyz1dmqDBUAjLjhWjGt+WGyoWQafk4L/MUNJyBlONrmDjn3SYw7H3W8o7RGXMAByDypf8wjO3ChjMncE0jywBuSVBL2SRiUSZzz3QSWOyAP4TSMked4HB9cJRndgnKyiYS9l7JXyEBvoMkBelvAb4Ibv4s9XiyU52QRub89z37Dz7FeZoGSGUmMkED0XobwoeNHW/hyrxWaelEW0DJMYOVo5/y/G/j9nV4xwctSPVHWj4MFZ076pWLQFBdYi26UMkznyVrBsAI91gXi7+F9VdCNHs1Tbp2VMXDXMjlDnB2O/HosX8QPxQOsvVbWdl1gy+bJ7dSOiY8M5GXdvstpdLfFHrPxP6ek05rW7RyzMo3Ze9mGEAAfyqvdPkMZKx7L/xkOMzV8Mo+TwLetI1Vue8yRkbXEEELpJoXRgu2EY4J91v/wAQGhaa0ajqKOkrIeZezHcDn/ZXdWOgGgNMdHqfUlu1HRyV88DHvjZIMgnuMLucdyLyKU37K7+JuIo46X0ejzo5hDiB7JQMcFX1MbYiWMO4hxBcPyuNIRvO0nC7Se2UtDYHslLSTkFMhenoNy3upe0d8KE45YvY+yWP1R0DHHG1cu2QbZ2ucOCRkn8rhNOHA+xXNp6suIY0AAHj7qO70TYShHITZ74+HToLRera2GkvDISDgO3NPv8Awt3fEV8O3THSnSs3fT7KdtQKbIEbRnufZfP/AKG9fNSaFidR22q+S1rfpka4gj9wu96oeJjWuvrNJb77f55og3axhmc7A/c+/K+X5/Ccjb+JJZcN9NI+xU8jiV/h2Nb9ts0ZV29016dSwMJLpi0Dbj19ltfp10QrY5mVNdTnaQCAWrH+gehouoPVSK11bniFrTKSzjsR3Xqy42ej0/q2OwUkQdASGh+3kdl9IllU4uK4z9nzjGlVbl6X7nP6AdIP+IVLWMpiACMfT917K6S9MobLZ2wyRZcXDk/la46IaUttsihrKfO57c4I+69GaMtgrYmSS4b+F8u5DLssz2/0PoeJi1/EmdxY9Nsip9jIwMDthdvFYvp/Zcygt+xoDO2F2FNQzOaQAtCeT2NuFcImOP07GHOLmf2XW3eyU7Iwf04WaPoZIm/1PX3XV3a1/OacN7ewWrKx9WSaia+vttgMOI4cH8LGqy1vaCZBgfdbCutqfExzxESPwsVvtPUOp3O+Xj9lLhZExKETFv0dKycHeO6yazWWC5wfKjzgeoCxd1BO5z3OJBxkc9ll/T6sLXtgPOAu1i3N3LZWuWq2ma/8Q3Qyk1Pp6aH5WXSQ4x7r5ReL3pV/9garkp/0+wMkcO2F9rOpRebZJKyIkMZuPHbhfLb4lNppn3GCu+Xh0zXOccdzlfQMCzrBFDyaPLPFw4UTcO4VstOY3EB2R6FVP5GSuxCezlyg4lsZOAMpzEZXgk8eqoY520clXNkIBBKin7ZJX9pzag0TKEsYRuA9Ausiw55JHoiZ2SSPVRE/B5UlRFP2WRPfEfmMzwOcLksrxVAMeNpb7KgPYQW8DPsqyAHfT/ZZTr7GNVsoM57aiQNy2bGDwtjdDOrFy6eXJ8tNcixr2/U3JHdatZI/GCTj/wAq6G6TQkfSOPstXJwvkq8nVwOTsxruxsfqr1DrtU3Z93irXnecuPueyxC6arvVzom0tXdpXsaP+k7nC6ye9yys2FoJ+4XDdUPcSQAM+yiw8JVx1om5bk3mvyx25fI763AH3OFVIxjHlreceqmKZ2SNqrkcS8nt9lua14OGvCGQhCHoKSTtHKU+YJtwDeyL2Zx8RZG0kjGVbG0sIOFWx+CHeit+awtyWleTI4SlGa0dhQ3iShDmMIwR29Us13ncCW5OTyuuD2l+4N5VplaACXHnuMrKLjGOjdnyN7j8f6HonwGU1NV9R5pZYt7zQSbPzwvQF4oqtuumGoI3fN5aTytDfDupo6nqmXB4Df0jxj34K9HdR6eK1dZ2xPcA19S0BrRxhV3l4RjHbLJ+H8WudicvZ6E6RQv/AEsDQ3kMC9CaCp5X0DQ9h83BC0T04EdLRUcsbyQ6NpIAXoDpxcIJKRjCDgP/ANV8zy57uaZ9DhT8cV1M2tNuqizlh/BXeUVuawD5jMH1wFZbZaM0f0kb/UkrmRNkk+r6SCP861o9JMxk5nCms0dU4hg4C6262gUjDu/8Lv3VMdGDkfUO4BXT3m6Q1YLHAD8hTxplKPg1rLJpoxS5UQmjcxg7LDdTUgp4ntc0fwthVFOGtc+M5BWFa1ia7dngDus8bHcNkiv/AHNfVLWNeRtPPssg0DbGicSg9/T910VVUUglMYeS4OWVaKbIHh0UeQfuuhjRl8pyeRtTrZ3WpbUKy2SUzos/NbtBx9l8xviu6XNgloGhuBsfxj7lfVqW3/qKT6gMjy8+uF4t8evhB1P4hqiGG3GVhg3Na5gByrniZNVSSsloqNldtv2o+PshcSRz+FXI0Y4K9Udcvhw666UWJ13bTyzljMu+j7eq8w3S0VdsqX0tVEdzHYd+VYcbKovX+uSZx8nGur+6JwWk7sZVze2UgjIfjH7JwdgyfRbLhtnP2yl5OSMoZ5gncWvO4NH8JS5rT2XnoDYHfCP2QDkZUhwAxtXvcy6RaD6i31wo5KbeAO2Esbx3IXsrHJaDil6CUAZICkZPA9FDjuOSFIlazjA/hZVS6xMF/IzSDkgKqTzlP80HgABQQDyQsG9vZ6/YIQheAFD/AClSlc1xPdALk4xlWwkluCVURg4TseGgBAW4HskkALhl37JnnjIVcLTI7B5Kz2uh5H2b58BeoKi09XoIIjlsjC3v7kf7r1f4jKOosfVC23aoB2yVDSfY8Lx74Mp2UHVuimkh7PAyDjPIXtzxbRid9tur4drWv8xPbhV7lKnbEsnF3uuaN6dFr/aa6yW8zDk07VvfRtTTQUgfCzu/heNOnvXrpzorTluN5uULHRwAHMmFtnRHja6V1W2ClusJw4YPzVRsnjnKZf6ORUa/J6utklVWREtL2kfcrmuq6+mHyo5M8e61fo3xMaPvVPiirI3ZA8rxysnr9ZOnthu9A8FrSAQCufPj5QZNHOVvgze21U5j/wCeDdvqSV0+s7/paw0rq6pu0EYaM/1JQM/ytBdcPFNe9I0TobPBM6ZzcfSMgHC8e9Y+u/WbW0rhPcZzG4kGMMdkBbNFbgtBuU4vR7vn8Ueg4as2o18b37sfRICE181Zb9T0ZqbVVxOaW9g4ZXzc0HreCC4mK5Vj3Th2Dufgg/ut+dL9X62EzGW+V8lM/GACTx68qWyHVbNJSaembyFPsq3OkdyDnusm0Ze4aabY555PusRszqqpYPnsIc5vOVZUVUtkrmEPwMZxlY0XKEiG+h3QZtq56g/RW91WyftHwM9lw9B2ur1nWms2ZDDku7rEbnqT9bp97QcP2Hn34WW+HTUFbQ22V0wBJA259VPfcpxNXHxf8d+f1OD1l6U6c1No+62u8QNdJ+hnMZc0HkMfj/RfBzxFacGkOqVysTHZbHUEgDsQXFfebrpqmW22a61gDs/8NnLS0evy3r4L+Ii71N86o3SurD/UdK4A/wD+jhWH8NpttnM56S+LSMDYSTkjuESeVSHgOwR24RK4EYAAVzKI/ZVuAOMJjhxzgJH+YoYTkDKGYxcGnGEDDucKcD2QgIdw04QzyqH+il3DeEAO4bwkTf8AxpUBLe4Tnuq29x+VYe/7IAQhCAEIQgDA9lAA3HhSlLXE5BQDxcxPz6dk1MGiJz/UKsZawjPpymikEcTjnk+iA2T4dbu+k19a5IpXMc+vjaSOONy96+MVktm6Xw3SomMpdBuiJ5wdq+bGir3Uaev1Hd4yG/IqGycj2K9v3frjS9bekkFurpGGWKHaBnnthcrPfRbOzxy7NGiNE0+quo8clJPJLK1jgIw7JA49F31w6DdW7KwVlolqYGnkCNwGP9V6E8NvSjS0dsZPHTtdI8NO1uDyvSFk0DSz25sc9qjc0cZdCD6/hVa/MjU96LriY7tSR5t8PGhuq9JYWV9z1HWDDQXBzhx9RXufoHVb9Cy018rzO8AedwP/AKWG3rTlu09ox5hpGMBjPDWAepV/Q2onqaaeOOUhvtlcLIzVP0derCaZyb3YNMagvcrK21xSAuLRvAPKx+s6c6It1wbBPpWmcxzsEmInP8LJ44njUjmO/wAxOfuszp+n1PqGJsj2hz3NwCRnla0Mg6EMdo1FozwsdNIb3LqGo0zSOZK8vDDEcd/ZZrDojTdleIrTZIadgP8AhGOFmMeh7jb5mxsOI28Y91zq7SLqSm/UygEkZ7LGeT28Gldj9W2YhU2impaT9TTtbnPcLX9/uU1VdvlyykEZB9VnmrK2aljMLWgNx7LVVXcxBdyZXg5d2KxpfeRHVDyd3ebjU0lrBbWO2kHAB/7VsjoPqClGni0nMjQBl33WkNYVNXUCNlM7c1xOQB9luTw/aXfLpZ0jXfVtaTnv2U8/paR5kQ8oTxPSx2/pVdrrLMA80koBzzjYV8G+o9wfcdX19TM8nNRJjJz6lfbDx760oNJ9C69lZOGyP+hv14zkFfEHV72S3yd8bsh0pIOfc5V2/DdfWOyl/iGWo6OuBLhkqx7MtyFW0YeW+xVx8gVqm/rKgcZwwcZQzzBTL/1CoZ5gvX7A6EIQAQD3CEIQEO8qRO/ylIgJb5grQ5uACFSjJ9ygJa53burDy0EhBADRgJXOfntlASpd5koJI5TP8xQCu8qgPAHOVMnlCUMJGUA4IIykPnx90zRgYU4HfCyfoF0VSGYikyRkdvZb98O9QzUOnbjTUsmw0VOHDdznk5Xn4Ebc4GQeCt1eEG6Nk1tDphrcf8SkbFKSe7SVp5NEbKWdTjLZK5I9c+CjUUD7rJT1X1fLqNo9MjHsvfOndJUl1s8UlBT5Lg04/ZfOvppQT9KOuAtFQHspqiocQ70wBhfSPoXeqKqstLUxSB7CG4JPfhfMeU7xtcUfUONdfxpr2Y51k0hUWnRkklREW/QcN/dY54fLO2pttTWl5jw8DbhbI8Ut0qKfR8ssFO1zDGcOznC6bwo221XvR9ZWzTNaWyNLtxHt91y661P2daMvJ0F8jbbrwZQw5yfqAx6rZ/S2sjuFIHueMtI/Za36vX+1U96dRWxoc5pxgDuux6VX27Ub2tmjcxjyO4OFnOvobcZ16Ns1sVPUVJGAfq55VeoaeBtpcWsHDe2V1FTV1QYamF+eSeOF1Vx1RcJGOpZoztPGcqCUJvyjnWzUpNGB61uFM2sFPMwDfkDPZaa6jRyaeusdQP6jJHcY9FtXqxR1Hy4qymaRs749OVgeuLE6usTKx4O8Padx/Cmx+sH5Nf0co22GHS8N9mc0Eg4BH2WwejHWDStlscorK6KPDRkuJ5wPytTXy+/N0b+kEpwxj8EHgEALwn4purHUvSl5qYLHqOoo4TI4ARSgAhd7Fxasy2KZzeTyZU07ibi+Kv4s9PautsmhNM1jS/5oO5jsYx7r521khlmc8jB3FdnqPUN71TW/rLzWvmf/AIjI/OV1Mxc47cYP5X0HCxasSpRifM8zNvybGpFcWc5PurS8BuCq8bePZSfKFvRUXHyabWkQ7DjkhGB7IQsDEEIQgBCEIASO8ydGB7IBA0lNtA4x/KlCA7GsslRTM+a5n09xwutka5ruCVsG/wBEw247Wtzt7Y7LA6qMxPIcOxSEoSWjeyaOmisDAwUIByMoQ0QPPdCEIAQGku7oTM7rP/g8foXn5oYe2VmHSTXDen2vrfqUNLhR1Afwft2P2WIOBDtysgkcX7hz+6ice8NGxjWfHNH0QHUDSXVF9l1XQXCE1LoAZY4pAHhxP2XsfojqWa16Wp6VtWzaxjXDnkfZfHDoPruq05rOkmjm2/XtLT2AX1r8OFBDqLRFLdWTtm+ZAzdjnnC+f/iHE+OPb+S+8Lm9rNfwbF1nqmfXdA+x1hAY9paHFYZo2DWOirlLp60NmfDUOy8x59BhWan1haNNXsW2pc2HDgAXcYWxtB3a33VkFVZZmTS7f8DO/wC+VXaoeS1Qs7+jrNF9KKrUF4bc781xYHZ2vJB7rab9E2y20zGU0Hy4wPpPt+6spKiOlia+qqBAcfVlwXB1b1C05R0TqWq1TG3j0PI+6lsjtozSs0xK+upbJA51e8Nbj6S7sVilbqaG6VGKRrXNB52BYjeOplXrS4G0AukhiftZIDw8e6zfRWmKCghbUVEDTuGeSorpaRqtWRezqdW2sSabqKmaF5Iblu7nK1xqqZg0fI1/DxjGfwt1dQZIJ6SmttG0BkmdwatH9SWPpYJLSHAbnkgLUrfaQ+T9zXhqCdJVz53cxse7GfuV4u8UujtQ3O2T6hho5padjS6R7WEgZd7r2neLVNTaSrrew7p54XfLAJySewXdVHh0ptTeGaS3VFqDquppPrJHOdxVr4VqOm/3K9zt+qj44VMrWB8Ho0nuuCOH4Czvrb0+doPW1dZHwmLZUyAZGOAVg2ATloX0RacEz565d5sEKJMtOMqUMJ/doEIQh4CEIQAhCEAIQhACEIQGw5pTVyfJPIwO6xDVFK2lq9rQACf9FnDbe6Opbx3asV1zCBUD6RwVzcWz5Z7RYeSq7Q7GOgYCFAyBypXSK8CEIQApZ3/ZQexSsc7d3K9l6BY854UxDZgDhJk98pmvdgYHZe1tJMR+lnZWC7SWm6xVbHY2OBK+o3w2PEFR3yzRWW4Tf0o2kjj1HGMr5UiUF/zCB+F6L8DvXyq6dalgtlwq8UM0wa1mBua8nuT7Ku89hTycXcf3O/weX0y9SPpx4i9N0F9jnvVsaGPZlwAC1N03uXUamr5Kqx3CQPiIb8syuAI/lbUm1HS6n0L+tEwndUQgNcw55Kwiw22/2Sv/AFdPAPkBw+Ywt5KpLxZVfefQsTIrmzYdii6v6goxHW1BjaRzipwudU9DbvfIfmXnUE7SeSGy5/bK7rRF5utTQtDKctBbwNvZZVR0VyuUZaS7PthQWSSXg7kb8eK6tGKaV0LTWGWOGVhf8s4D9vLvytgS3A0dtbmPbx3CttWmZ4YzNVOaA0cbgur1FdIW/wDJue3AOMhc+UpzejSuur34CsuVLWtbNI4f0/f8LSXVGvZVatZCHYa4HhbVub6Kgtr6j5uSewytU0Wm7l1B1xHT08JcBLjDc5xlbuLjzn+hw8rJUPKMt6XdIKrXl+o4qeASRMkaZ+OzcDJW/wC+9PrXpm1upGU7WwMixta36SMLYHh96LWzpxpU1FbTk1M1OMvPbn0XS9ea6l0ro+tvlxAFPHE7c7OA0YVjwcS2qaZU+Vy1atHwE+JM60s66V8NrYGt/UScMAH+Llec5WtjkwzsPdbT8YGspNXdbb3WT8xi4S/Jc0/4d5x/ZasrhtncAfX0V3o38a2VlfS9iuYXHOM/uoLXgcBKHvA4ymD3kckrZi0onje3sBnHPdCELA8BCEIAQhCAEIQgBCEIDbe35tcGN+4Cw/qJTmCcbvVZ1TiJkpkcBn3wsM6kSR1DiWckH/RcTjpaky35sd0v+jDUKBnJB+ygPAHOV2yoDIS7x7FS8/SCEBKMD2SNJ3d06AEZIGAShCAg8HIPPsuwsl0q7VPHXUUzmSNccOA7Lr3DLgrmbmxEALxw+SOiSu34ZpnvPwS+L6mkssWkteak2NY1rKf5jj9R/fsvYHTbVVk1ZqWC1xtZI2aMuYRlwPPfuvi7py+3KzXGCejnc1wdlu1xGD6L3z4VtJ+Ja46HZ1lt1vM9vt7WxGSJz3yfVznaFU+Ywusdls4vk1tH0N01RUlJP8hgAa04wsus1bb6Kd7nNb29TwvNXSzqnq6ekZS3ei2VG7JYWHKzS5aw1i0NbRUvEh7nPCot1dinouuPkQuh2NoX/UwnL2RVG0f9uFrfUWooYrj8p8xdx2VFPPfBG19xOS8chpJWX9K/Dfqvqpd2SUcBbGXYJkyPVSVY82zSyclQbZjL6W66rhit1lie9zxgj5fbJXpTwm+FGj03G3VWqaVpn8zNw5Ww+k3hNs+h4mf8Zpo3SBowQA7n91tN9PR6dohTNBEQbjcB2XfwaH3RWOQzJSXgxvUEMZkFJQwtDcYBB4Xij4u3WSbpX4cb3baOqEdZV0jvkYfy7sF7OvD5q2o+db3/ANPGA4nHqF8Uvj7eIaXUHUWLp9Ya84tbpYq6Jp+k5O4AfsQrTjVfUV2yfc+aWrLxV3251Vwr3F0skxc4n7ldU/BA9fyuQ6N07nS1MpG7nGVxzjPB49MrtVQ1E05EKHNd3BKlC99GBDc45UoSlrieCgGQoAIHKlACEIQAhCEAIQhAbdoo55qdz+ThvcrC9Xb/AJjw/vn/AEWy9MU0T7Q6R5GT7rXeu2sbUzbQPP3/AGXAxJav0XjLh/8AO/6MNlJ+YeUqebzJF3yjgmd/0wlRk4xlASzzBOq07fKgJQexQoc4AYQCtJLhkq8EthyASqG8uBwr2HLQ0KSA69i6KOUOjmBDSe3sOfVfoJ+C7ZbHD4YY6mudSmGVkbaiOaMOLiW+mV+fOUvLWQmQgF3I/YL7vfDz60dPfDv4LaXWuva+GGmhoonkTEASOMbgP7gLQzqI3LTJK7J0z2bd8RHhZvdmq39QemccUTS4vkjEZfu/bstG0/VbWdbcHaWn0VVtrY/pNR8gBuffBXl3xofHI6r3jVdTpDpBcpKC2NIDJqSpOHYJGMLzbW/Ev8RUlO6el1NWQ1L2/wBSqE43En1XFfCwteyw4vLfHHq2fYfwx9F9d9UtVfqdR1DRFFKQYXMGe3qvdui+mlh6d2WKGgiHzgwFzxjOcL4r/Cl+Lde7TrGHSPVe/SVDqycf83VS/Vnt74H7L7Y6Lv8Ab9eaep9UWyujlhqIWODmOzwR7qC3jfiXgiyOSlM7Wkc6cGoc/L/QFcS608lZE+P6j7/dcmkLBM6ItwWDh+O64ouEge+NpAw/k+iirj8Zz1a7H5NW9edWU3Szphe9Y1MxaaO3yStycbS3nOV+aTx1dabh1k67XzU1XcWTxVNc98YaOwwF9s/jleJIdLvD5NZrdVtbJdxLSu2vwTlnZfnkrKuSvL6ipeXSE5cXd138BOS3Ixsh4ONKxwBeRjtwEr8YGB6KxsjNpYcEY4VMri1232XXhpQNSQIRnPITQxmQu+y137MBHeVQHOx2TRDfIGbu59ly6i2up4vmEnGPRqyXoHDBJHKlKCd/dSXgHC9BKEA5GUIAQhQ7yoCUJGk7u6dAb8skEVNZDyCMLWut3QufMWkZ3rZunqV9wsJ2H09FrHXFC+knnY/1PCrmJ/6GXrIT/wAd/wBGHvYXOzhI6Mgqx5IdgH0H/hIXgHnKsS9FKkkhXDACbA9goecgFMvSIR3mTM8oU4HspYBnGEBLwBjAVbmEnK5D2t2+UfwqC8A4QABgcqymbukJ9AkBy3OE7nGNge0d+6yj7MW2ZZ0r0LWdT9a2/R9C1u+rnEbCHYOcr6jeLLw13rTvgOt1DBX1MTaGhgZUQRyODHOBdyR68LyL8J7w/wBT1O662/UUtIZIrZVtleA3jB4X1m+IbbbTpLwdXWOWNoDflsDCc4Ia/wD2Wrcn3Mds/PfdJHtrZo5Hvc9shDnPPJIK4rqid0fyXScZ45XY6uMc9+rXQH6f1TyMf/0V1bWEHafXsulh1pR2Nnd6futy0pcae92qtdFLC8ODg8jkHK+5XwQPidM60WGHoTqyvLrjQRl253A+WDgDJ7n1XxA6daA1X1Q1LS6W0vZJ66aeVoEcMZOBnBK+1/w0/heW7w+Wi39WLjF8i8T7TNA4kODcbhkflaXIzraaNiHpH1LmrI6md9NTu2tZ5XdiR911l5rI7Tbp6ycjbHFI55HpgBdVpe+fqKeIvfmV7B8wu91qP4gniMpPDp0RumoH3WOOaekfGxpI7ubgKvVU97TYhLR8avjo+KFvU7rDP06t9zfNQ22RssYY8loeQ4H7dx/ZfPZzZY8sOAQSCFnPXLX176ja8uWor1cTPJJVSEPJyXDccZ/k/wArBJiXEuc/cTyT7qw0V/FDRFc32EJcD3/hMPqGXcn3KQjBwmaTjHp7rPyiAH8YwrIpPlh3PcJABj3UP9EBZQStiq2yPAIB9VkVXeaOai2NhZw3/KFjZa0NDh3Q2Z4BBcR9soAe4Pmc4Ad1WmDxnkJtgd9QaP2QCMJyBlOoJaw4I7KQcjKAETcdkIn9EAjPME6RnmCHE7u6A9C9OqpktqdFu78YWEdUbU/9TLI3tld1oC6upSYSePyquogbVUM044P/AKVXql8eQv7PpGXVvFl/RqB4IeQfQpHMJOVbUACZwB9VWXgHCs+9y2fPZr9xCCDgp2+VK45OU8IBHIXpCNsy77Kdu1xJTN7hEnr+EAkspxwVSrCAe4SO8yANzsY3H+VyaJrZiyOQl2ZO2M+64qyDpzbReNW220mIu/VVccYDR/mcQvH6PH6Psb8Djopb9M9Nh1AqbezNZTNLnvb3O5v/AL/lZH8azrtR6W6B1+j4/lCarcx8LWyckA4PH8revw9OmP8A+PvDJbrO+m+VJDSZO9uM5Le6+WPxo+rFZrXrXDpmluwfTUEL4aqNkh8wd7L2qPeWjA8M3SsbU10szGhu+QuwOMZKqA7vdwGgDKiojc2YnA83GU7JAWGN7QQSuzTXqAPrd8CTwvdLbpp6fqhdYoqy5wVAZDHLGDgHnv8AlfUqS4S0e2kbStaxjQ0FueB6d+V8O/gt+J2s0B1npunFbWyfoqxj5dzjlocMYHK+5dnFNebVHfiHNbKA4NPfCrnIVNSbPYz0zkWS5sopmVLZpDGSdzdvb3Xyd/8AqAvFvFd7nD0d0/d8iWFskk0fOC0gbThfS/rT1BpelHTu79R5pY46a2wb5RL9s5A/OQvzj+Mnq1eOr/W29ajudcJad9fMKc7ycN3cD8LUwofWbEJGqKyRrnSTbzvLnbgT65XAzuGSP2XIma2Jga0Zee5XHLXMO1x5Xbu8JEcntiuYScoIwzCZChPCGeUIf5VKR5OSMoAaTu7p/l7ucf3SN7hXf4f2QFToyCmbloxlCEBD+QSUrCcgZTowPZACd8ReMpFYJCIwCUAjIDycqCzacHlWMlPP+6Rx3HKA2hpGZrastc7n8rstZU5Nnlf3BCx+3uko60OGRyMrvNQXA1NikaW+nBVcUN5CPonz/LhyX8Gp62PFS4NHqqXtAdghc25MAqTgevsuJMPqyrDV58FEth18lWBvxhMOOyCBnOEryRjBU8oaRqPyyxrwByUx2ubkuVaFEer0EnAOCkALjhM/ylKx212Sh6SIyXFnqt3eAnpbL1S6/wBntsEZkNJXQTOj254D1pVjuTKzl3svcvwPOn8uofES68QxfM+XRkkEcNLXOP8Aso7HpA+v3W7qnp3w4eHOpvJuMVHJS24n5bwBjgL89fie6kT9R+sd41dNdBVR1tbJJG8DO0E9l9JPjn+KKr07TRdI7G2CR4MkVyaJM/TtcBkevovkxJMZnzSuaA3cQQOxUuHLyYy9FE07ZZM7MH7pxG4gYHHoqXNBkyDkei5sIaIORk+6sFHmJiba8FV8uGnetFpqqGRzXfqmNPHoXDK/SX01uMlb0/tkshDmSUEOXY7HYF+ZXw+XOpt3VOzGjB3mviDW4/8A2M/9r9I3S7ULNO9ELddrxLsY20QukJHl/pNOVxORh5M4x8nlD43XiWo+m/RQdN7Zf44ZL/TPjeA7JJB9vxhfCm6Vk1bWySSzB5keXbz6n3XsL4wHiSi6wddptOUNcJaaz1kjYnDkYIB4/nC8YSuLn/8AjHotGin412JPRZK9ucF6rznnKUxuB7obkO25Wy59jB+xkIQvACVzCTlMhAIBh+CrC7LdqjAznCEAoyH4JTIwM5whACEIQAokJDRgqUT+iARpO7uU6RnmCdAbHoSyqrACfULtNQxintD4wO4XT2cbq8gcYau5vp+dZ5QeS1o5P4VcX5yL3X/55f0ayubXfq8Z7rhzDDsLm3TP6pcBxJccn1Xeqfop2QQggHuEKHeVbb9GiShLk78ZTKEkIf5Slb5kz/KVEQaXfUUA8ZfG/wCbEBx3yvpd8Dqlg0Tpm+9X6qMBlPRVQDj6Fge4/wDhfNWnZG6pbCX5a9wbgD3X0d6HXCfoH8OuqvVsuH6eW5V89O/0y1/f+xIWFi7IHlXx/wDWS7da/ETftYyXB01NU1QMbfmZwCcYwtGtqNlOYu+7vlW3S4VctxmnlqDL8x+S4/yFxA0Ektzz6KWhaPH6HjcdwbldnBgU+0jt3XVsJbJkjlc6mkLmbsnHqMruY8usPJFL0bY8I9lhv3W+yQPjy1tU1zuPZzey+4fjs6+0nQDwqxupKiOJ9bZm00XA4d8huF8Yvhu2Z+qvFLZ7U5v9EQve523O0gjlemvjZeIatnu1B0Lt2qGzNt8UFRKGuJ4MYG3+CFyc97ls2IfYj569RtZ3TWupqu7XmUyzyzFxm9XH7romFoOXAFWVY+XI1zHeYDP3KpeeCVrQ+w9LZJI3M4aM/hU//Ipb5VOBnOF4vZgCEIWQBQ54AwpUSAYBwgBr++cKA/nkIYAc5CVAWZzyhQzyhSgBCEICQ4AY2pZAXHd/ZTgeyPTCARvmTowM5whAbH02wPuOCO45yu11ARDRyxY8w/0XS6SrIzdMOd68LtNUzYk25yCP9FwJRatTL3B6oa/g11djmrK62UkHg+q7K8tLKgke5XWE7pF2qf0KdlLUtA8kYwVDyckZTkA9wjA9lsylpGqI3zJ0YHsleSMYKjBL/KVNNTvqJA1g/KjcA7BC5VDVx01Sf6fBHoEBfR0QbeKSmiaXOE7M/fJXsjxna2jsHhfsXS6y1Hy5N8FXKyPAyHRtz2+68i6TmgqNVwOfGeHg5J44K2T4seo1NqXU1DSU7y6OC1QMI3ZBIY0f6IDTk8REuQCPTlWRwsETqgnn2RLO2oJDW4OUrA/YWg8H0Klqj5BW7OQT3KtbMW4Y0ke6R0Lx5nj+VAG0fVyc9wuhGTUUYuJ61+GDW2TSHUOp15d5GNNLQVIjc4452ZH91p/xR9Xq7rb1SuGqLm/LmyuhZNjkhjyBz+Ase0T1am0TbJae3Oex7wWjaSO457LErteprpUvqJBtL5C52OOStDK+p+CRS0tFNW9slQ5zSS3cduVU/wApTFoLPpdk4RHDKRuLcj7qOC1AxFZ5QpUOLmnAb/ZAJI5UTBKEIWS9AFEnlClK5rie69AuSOxQp2H3CNh9wgBhOQMp1DW4HZSgBCEIAQhRJw0YQEoSNJ3d06AzHSuTc2uz/dd9f3CXEn+UcrrdFUlO6V0zpMux6rn3gSF7mNeNuFx7PvLzD8gwTUB/5k47LrgBsBwu01GwMnxnJ9V1Ya5zRwunT9qKjn+LmMwA5yFDwAeApYCDhRL3Cnl6Nf8A4Id2/ZI3lwynRgeyxMBQ0uk7Kxx2VISjg7s/somcXO3eqA5EVwkoqttVTPw5p9lbfb9UX2sbWVTiXBgaT9gOy40bmNB3NB/IVUgGeApIgdvDsg+vdWHh/Huq2AZ7KyXgZCngAnGQCB2SteWtBDUpc493H+VLSS0glSr7WBZHl31dsdvskby7nlSOX4PbKlwAGQFoy+4EtIY7I/hOa0427FS3zKS76sED+FiB3ZkG/wB1ABAwSr2fI+RgHnCoCAEKXeZK/sA0HKAlSHADG1QWvaNzmFI45OcICzd/2hG4f5QqkICwnJzhCRhOQMp0AIQhACJ/RCJvVAIzzBOkZ5gnQGa6TLmSuIcQPsV2VwkD8sLjnC63ShzI5q7Gsha1xe729Vxpfml3h+UYbfqd7ZuXE89yuAxoEfb3XY6knzUYaeAV1jSdvddSr0VPkPziGeb9ksvcflGSOxRL3H5U8vZB/wAApd5ko8xQ0kjJKxIyUHnuoLwDhRvHsUAyCAe4QDkZUO8qkgCckdinaSW8nP5VLSd3dXM8oWxABgewQQADgeilDnANwQpo/awUO4dwpZznKHtLnZGAmijOVz5fcCtGSe5V8kQGMAfwkMXPZYgrBI7HCZr8cFMYvp7Ia1jRlxCAh0gyrqOWL5g+YDgKv+iecgJS5rT9BQHPuFbREARR/wABcOSSne3O3BSOJkaD7KHPDmAY59SgJAbjgIwPYIb5QpQBgeyEIQAhCEAJiAS7ISpg8AcoClGT7lBIJyAhAZlo6dzpHP2549Vzb3cpYWPcGjHplcHSzH0znEkY9AU1+ka+N5cVy5KErUi0p2Rpb/gxa41bqiVznHklUMeduMpqsN+YS33UMYSzIXTikkVecnN7Yjid3dBc49yUOznlSQNgOF6eC5PupDnAcBDfMrQ1mO+EBSSSeVIYSMp3Nbnsofw0Y4QEZc3jCYMLhkj+6QB55BP8qWFwOCT/ACso+wNtDTjCZhOcZSqWd/2We2CXkjGCkL8HBynk9FU/zFeuc0tAcHIyrWOaDjAXGyfdWQv+r6j/ACoX5BbJIFWXEnOUOOT3UIAyfcqCGk8u/upSlhJyCP5QAGtzjcpeyMDIdz7KPlO9x/KPlu9wgGjcA3BGUvBfwOFLRgKCw5yEAyFABA5UoAQhCAEIQgBCEIBSwk8YUhoA5AUoQGY2doijw8ZJHqqr2Gst8riBkeuE9tmY4hpdz6ptQxxG0yuB5PouZpfMi3d1LFkv4MNmdvO4eqZrwAWeyrd3wgE7u66ZUSXjCHNJ7HhEvcJkBWQWlMHjHOU2B7KWxMcMlAQDkZSuaTzn1TSN2N+k8JNx45KA7SkpYTTF8kQ4HBXXvwXkhuOVyDXAUwbtHIXEa4lxP9llH2BkZI7FCFkAJJ7lQ8DBOFKEAjfMnwB2CMD2QsH7AIUnyhKX4dgrwA7yqA8Ac5TEh3sj5TTzuwgF3j2KYHIyj5WDnuEIAQhCAEIQgBCEIAQhCAEIQgBCEIDJKTeHgt4+4U32okbb3MeDgosxD5Nrn9j2ym1M6E0bgD+y5rj/ALkWR/ky/oxV/mKhMWklTtA4x/K6RWxcuI7ZTAkjlShAD3BriMKPmflD2E/UkQDufvbtCXY5QpaTu7oAOR9JPZB4AIQ/zFB8oQDoQhZKWgCEIXvYAhCFgARgeyD2KiIF5xlADuG8KA52OyJAWOLSU0DmN5fg/lALvkxjCkEkcqZHtz9OP2UNORlAShS7zKEAIQhACEIQAhCEAIQhACEIQGR2khs2cd85XGv0wfuaD69lfbQQXP5+y629vJkJBK1+naeztWW9cdo4AUF4B5ypSvac5A7rYOKMDkZUDzFDxtaAE1PGHglxQCB+Bg5UiMyHcOxQ+PBO0q2F4ZGNw5/CAqezYCCEre4Vk7xK4lgCqQEyeZDeSAVBJPcqWeYIB1BeAcJmtLjgKXU5wgFByMoUiPAxlQRg4QAhCEBDux/CICQ7god2P4RB3KAib/qFQAXcAKXNLjnKaM/L5JQCOY5hwQmZ5QplcH5cFDPKEAz/ADFQhCAEIQgBCEIAQhCAFBeAcKVEgGAcICQcjKEjCcgZToDIrf8A9Ny6q8+YoQo4ezet+w4SD2H4QhZr0aJEvYfhNTdnfhCF6CB/1T+U0vkQhAVx+qVCEAKWeYIQgLofMr5PRCEBU/zFVv8AMUIQEIQhAQ7sfwiDufwhCAlQ/wApQhAR/wDGpZ5QhCAlCEIAQhCAEIQgBCEIAUSeUIQgFZ5gnQhAf//Z">
+      <figcaption>Portrait from <a href="https://www.scielo.br/j/jbpsiq/a/Y4NsY9dDmjQn6XkxcLKFmrP/?format=pdf&amp;lang=en#page=1">Mendlowicz &amp; Nardi</a>, 2022, p. 71. Cropped from the page. <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY</a></figcaption>
+    </figure>
+    <div class="tribute">
+      <p>I used to think some of my questions were too stupid to put to the experts. After listening to Tom’s interviews, I decided that perhaps they weren’t so stupid after all.</p>
+      <p>Tom was fascinated by the history of psychopathology. He interviewed many of his colleagues, and one of the pleasures of watching <a href="https://www.inhn.org/inhn-projects/books/first-hand-accounts/an-oral-history-of-neuropsychopharmacology">those interviews</a> is seeing how quietly he would sit and listen, even when you could tell he was bursting with questions.</p>
+      <p>Every now and then he would slip in a question, often about Karl Leonhard. You can hear the excitement in his voice and almost feel his anticipation as he waits for an answer.</p>
+      <p>And yet, so often, nobody seemed to know what he was talking about.</p>
+      <p class="promise">I hope, in some small way, to put that right.</p>
+      <p>If a common language hasn’t worked, perhaps bringing all those voices together in one place and hearing each person describe what they saw, in their own words, will help us understand one another.</p>
+    </div>
+  </section>
+
+  <section id="taking-part" tabindex="-1" aria-labelledby="prompts-title">
+    <h2 id="prompts-title">Five prompts, one recollection</h2>
+    <p>If one of these questions brings a memory back, start there. Tell the story in your own way. There’s no need to answer all five.</p>
+    <ol class="prompts">
+      <li>Has predominantly euphoric mania become less common?</li>
+      <li>Have you seen paranoia more often during mania?</li>
+      <li>Has irritable or dysphoric mania become more common?</li>
+      <li>Have mixed states become more common in your experience?</li>
+      <li>Have you seen more “dark” hypomania, with increased energy alongside irritability or dysphoria?</li>
+    </ol>
+    <p>If you noticed a change, when did it first strike you? A detail about the ward or clinic where you worked might help someone picture what you saw. If your experience differed from Dunner’s, I’d like to hear that too.</p>
+  </section>
+  <section aria-labelledby="memory-title">
+    <h2 id="memory-title">What can memory tell us?</h2>
+    <p>I deliberately begin with Dunner’s observation. Hearing it may bring particular memories to the fore, and people choose for themselves whether to respond.</p>
+    <p>Each account tells us what one person remembers seeing, in a particular place and time. Together, the accounts may suggest questions worth investigating. They cannot establish how common a presentation was across the population, whether its frequency changed or what caused a change.</p>
+    <p>The archive records clinical history. It offers no medical advice.</p>
+  </section>
+  <section aria-labelledby="contribute-title">
+    <h2 id="contribute-title">Adding your voice</h2>
+    <p>You can write, record your voice or make a video. I’ll ask when you began seeing patients with mania, which country you practised in and whether you saw inpatients, outpatients or both. A decade is fine. You can also name a city, region or place of practice.</p>
+    <p>You choose whether your name appears. Either way, I’ll ask for an email address so I can follow up or help with your response. Your email stays private.</p>
+    <p>Each published account gets a permanent number so readers can find and cite it. Please leave out anything that could identify a patient.</p>
+    <div class="actions">
+      <a class="primary" href="index.html">Share your recollection</a>
+      <a href="archive.html">View the collection</a>
+    </div>
+    <p>I want everyone to have free access to this history. If you would like to help preserve or exhibit it, read <a href="licensing.html">how the archive is shared</a>.</p>
+    <p>For questions, corrections or withdrawal requests, email me at <a href="mailto:whithereuphoricmania@gmail.com">whithereuphoricmania@gmail.com</a>.</p>
+  </section>
 </main>
 <footer>
   <nav aria-label="Project pages">
-    <a href="/">Contribute</a>
-    <a href="/archive.html">The collection</a>
-    <a href="/about.html" aria-current="page">About the project</a>
-    <a href="/licensing.html">Licensing and sharing</a>
+    <a href="index.html">Contribute</a>
+    <a href="archive.html">The collection</a>
+    <a href="#top">Back to top</a>
+    <a href="licensing.html">Licensing and sharing</a>
   </nav>
 </footer>
 <script>
