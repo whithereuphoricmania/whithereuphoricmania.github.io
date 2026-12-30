@@ -527,6 +527,32 @@ body[data-view=thasos] .folio .artefact{transform:none}
 @media(min-width:1150px){
  [data-view=part-two-words] #peek:has([lang=grc]){width:clamp(20rem,calc(32vw - 44px),30rem)}
 }
+/* Keep this one preview under the pointer, without covering its trigger. */
+[data-view=part-two-words] #peek.trace-preview:has([lang=grc]){
+ pointer-events:auto;overscroll-behavior:contain;
+ width:min(30rem,var(--trace-width));max-height:var(--trace-height)
+}
+#peek.trace-preview.tight .sheet{width:min(100%,calc(var(--trace-height)*1.08))}
+.trace-line{touch-action:pan-y pinch-zoom}
+.paralleltext .trace-clause{display:inline-block;max-width:100%;vertical-align:baseline}
+.paralleltext .trace-line .trace-unit{
+ display:inline-grid;vertical-align:baseline;white-space:nowrap;
+ text-align:center;position:relative;font:inherit;color:inherit;
+ cursor:help;touch-action:pan-y pinch-zoom
+}
+.trace-unit>span,.trace-unit:after{
+ grid-area:1/1;pointer-events:none;transition:opacity .13s ease;
+ text-decoration:underline dotted #edc89280;text-underline-offset:.21em;text-decoration-thickness:1px
+}
+.trace-unit:after{
+ content:attr(data-en);opacity:0;color:#ffda96;font-size:.93em;
+ align-self:center;text-decoration:none
+}
+.trace-unit.tracing>span{opacity:0}
+.trace-unit.tracing:after{opacity:1}
+.paralleltext .trace-match{display:inline;transition:color .12s}
+.trace-match.tracing{color:#ffda96;background:#f4c0641c;box-shadow:0 1px #edc89299}
+@media(prefers-reduced-motion:reduce){.trace-unit:after{transition:none}}
 .part-epigraph figcaption{
  display:block;text-align:center;margin-top:1rem;color:var(--brass);
  font:normal clamp(1rem,1.25vw,1.28rem)/1.4 var(--serif)
@@ -824,7 +850,124 @@ function figure(id,i){
 function markup(s){
  return s.split('||').map(t=>'<p>'+t.replace(/\[([\w-]+)\|([^\]]+)\]/g,(_,key,words)=>'<a href="'+Object.values(refs[key].links)[0]+'" class="ref '+(words.startsWith('“')?'quote':'prose')+'" data-open="'+key+'" aria-haspopup="dialog">'+words+'</a>')+'</p>').join('');
 }
-function hide(){lens.hidden=true;lensKey=null}
+// Keep the preview reachable across the gap between it and the quotation.
+let traceExit,traceDistance;
+function cancelTraceExit(){
+ clearTimeout(traceExit);
+ document.removeEventListener('pointermove',approachingGreek);
+}
+function approachingGreek(e){
+ const b=lens.getBoundingClientRect();
+ const distance=Math.hypot(Math.max(0,b.left-e.clientX,e.clientX-b.right),
+                           Math.max(0,b.top-e.clientY,e.clientY-b.bottom));
+ if(distance>=traceDistance)return;
+ traceDistance=distance;
+ clearTimeout(traceExit);
+ traceExit=setTimeout(hide,500);
+}
+function leaveGreek(e){
+ if(lensKey?.dataset.open!=='genus')return;
+ cancelTraceExit();
+ if(lens.contains(e.relatedTarget)||lensKey.contains(e.relatedTarget))return;
+ if(e.type==='pointerleave'){traceExit=setTimeout(hide,350);return}
+ // Even a very slow diagonal path to the Greek should keep the preview open.
+ traceDistance=Infinity;
+ approachingGreek(e);
+ document.addEventListener('pointermove',approachingGreek);
+}
+lens.addEventListener('pointerenter',cancelTraceExit);
+lens.addEventListener('pointerleave',leaveGreek);
+
+function placeGreekPreview(b){
+ lens.classList.add('trace-preview');
+ const pad=12,gap=14;
+ const right=innerWidth-b.right-gap-pad,left=b.left-gap-pad;
+ const side=Math.max(left,right)>=292;
+ const below=innerHeight-b.bottom-gap-pad,above=b.top-gap-pad;
+ const width=side?Math.max(left,right):innerWidth-2*pad;
+ const height=side?innerHeight-2*pad:Math.max(above,below);
+ lens.style.setProperty('--trace-width',width+'px');
+ lens.style.setProperty('--trace-height',height+'px');
+ lens.classList.toggle('tight',lens.scrollHeight>height);
+ const w=lens.offsetWidth,h=lens.offsetHeight;
+ const x=side?(right>=left?b.right+gap:b.left-w-gap):(innerWidth-w)/2;
+ const y=side?b.top-12:(below>=above?b.bottom+gap:b.top-h-gap);
+ lens.style.left=Math.max(pad,Math.min(x,innerWidth-w-pad))+'px';
+ lens.style.top=Math.max(pad,Math.min(y,innerHeight-h-pad))+'px';
+ lens.scrollTop=0;
+}
+
+function traceGreek(host){
+ const source=host.querySelector('.original'),translation=host.querySelector('blockquote');
+ // μέν … δέ mark the contrast together. In Adams the English for γένεϊ δὲ
+ // is split across two parts of the sentence, on either side of “one alone”.
+ const pairs=[
+  ['μανίης','of mania'],['τρόποι','modes'],['εἴδεσι μὲν','in species'],
+  ['μυρίοι','infinite'],['γένεϊ δὲ','but in genus'],['μοῦνος','alone'],['εἷς','one']
+ ];
+ const aligned=new Map(pairs.map(([,english],i)=>[english,i]));
+ aligned.delete('but in genus');
+ aligned.set('but',4);
+ aligned.set('in genus',4);
+ const greek=source.textContent,english=translation.textContent;
+ if(!pairs.every(([part])=>greek.includes(part)))return;
+ const words=[];
+ source.classList.add('trace-line');
+ source.replaceChildren();
+ let offset=0,line=source;
+ for(const [gr,en] of pairs){
+  const start=greek.indexOf(gr,offset);
+  const unit=document.createElement(host===lens?'span':'button');
+  unit.className='trace-unit';
+  unit.dataset.en=en;
+  if(host!==lens){
+   unit.type='button';
+   unit.setAttribute('aria-label',gr+' — '+en);
+  }
+  const text=document.createElement('span');
+  text.textContent=gr;
+  unit.append(text);
+  line.append(greek.slice(offset,start));
+  if(gr==='γένεϊ δὲ'){
+   line=document.createElement('span');
+   line.className='trace-clause';
+   source.append(line);
+  }
+  line.append(unit);
+  offset=start+gr.length;
+  words.push(unit);
+ }
+ line.append(greek.slice(offset));
+ // Align with the printed English without changing any words or punctuation.
+ translation.innerHTML=english.replace(/\b(of mania|modes|in species|infinite|but|in genus|alone|one)\b/g,
+  part=>'<span class="trace-match" data-unit="'+aligned.get(part)+'">'+part+'</span>');
+ const matches=translation.querySelectorAll('.trace-match');
+ function show(unit){
+  const i=words.indexOf(unit);
+  words.forEach(el=>el.classList.toggle('tracing',el===unit));
+  matches.forEach(el=>el.classList.toggle('tracing',+el.dataset.unit===i));
+ }
+ source.addEventListener('pointerover',e=>{
+  if(e.pointerType!=='touch')show(e.target.closest('.trace-unit'));
+ });
+ source.addEventListener('pointerleave',e=>{
+  if(e.pointerType!=='touch')show(null);
+ });
+ if(host===lens)return;
+ source.addEventListener('focusin',e=>show(e.target));
+ source.addEventListener('focusout',()=>show(null));
+ // A tap holds the current word. Sliding along the line works on touch too.
+ source.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch')show(e.target.closest('.trace-unit'));
+ });
+ source.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='touch')return;
+  const unit=document.elementFromPoint(e.clientX,e.clientY)?.closest('.trace-unit');
+  if(unit&&source.contains(unit))show(unit);
+ });
+}
+
+function hide(){cancelTraceExit();lens.hidden=true;lensKey=null}
 // Only the wrapper on the display page moves. The reader keeps an intact
 // facsimile and an independent masked preview for people who want to enlarge it.
 function prepareFolio(){
@@ -1020,6 +1163,7 @@ function reading(o,full){
 function glimpse(el){
  if(panel.open)return;
  const id=el.dataset.open,o=refs[id],b=el.getBoundingClientRect();
+ cancelTraceExit();
  if(lensKey===el)return;
  lensKey=el;
  const photo=el.matches('.artefact')&&!!o.file,copy=!!o.file&&!photo;
@@ -1028,6 +1172,11 @@ function glimpse(el){
  const stop=revisit(id);
  if(stop)lens.insertAdjacentHTML('beforeend','<p class="place-note">'+stop.label+'</p>');
  lens.hidden=false;
+ if(id==='genus'){
+  traceGreek(lens);
+  placeGreekPreview(b);
+  return;
+ }
  const maxH=innerHeight-32;
  if(lens.scrollHeight>maxH)lens.classList.add('tight');
  if(lens.scrollHeight>maxH&&lens.querySelector('.sheet')){
@@ -1043,7 +1192,6 @@ function glimpse(el){
  else if(left>=pad)x=left;
  else if(below+h<=innerHeight-pad||top<pad&&innerHeight-b.bottom>b.top)y=below;
  else y=top;
- if(id==='genus'&&(x===right||x===left))y=b.top-12;
  lens.style.left=Math.max(12,Math.min(x,innerWidth-w-12))+'px';
  lens.style.top=Math.max(12,Math.min(y,innerHeight-h-12))+'px';
 }
@@ -1063,6 +1211,7 @@ function inspect(id){
   back.addEventListener('click',()=>{returnVisit=stop.target});
   inside.querySelector('.out').prepend(back);
  }
+ if(id==='genus')traceGreek(inside);
  if(o.passages){
   const nav=document.createElement('nav');
   nav.className='chapter-readings';
@@ -1125,7 +1274,10 @@ for(const name of ['pointerover','focusin'])$('stage').addEventListener(name,e=>
 });
 for(const name of ['pointerout','focusout'])$('stage').addEventListener(name,e=>{
  const el=e.target.closest('[data-open]');
- if(el&&!el.contains(e.relatedTarget)&&el===lensKey)hide()
+ if(el&&!el.contains(e.relatedTarget)&&el===lensKey){
+  if(name==='pointerout'&&el.dataset.open==='genus')leaveGreek(e);
+  else hide();
+ }
 });
 window.addEventListener('resize',hide);
 window.addEventListener('scroll',hide,{passive:true});
