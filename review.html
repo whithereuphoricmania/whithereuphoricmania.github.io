@@ -92,6 +92,7 @@ h1{font:normal 1.85rem Georgia,serif;letter-spacing:-.03em}
  <div id="stars" role="group" aria-label="Rate this slide out of five"></div>
  <div class="comment"><textarea rows="1" id="comment" disabled aria-label="Comment on this slide" placeholder="Add a comment…" title="Enter to move on · Shift + Enter for a new line"></textarea><span id="state" role="status"></span></div>
  <nav aria-label="Review navigation">
+  <button id="edit-slide" type="button" title="Open this slide in the visual editor">Edit</button>
   <button id="back" aria-label="Previous slide" title="Previous slide" disabled><svg aria-hidden="true" style="transform:rotate(180deg)"><use href="#arrow"/></svg></button>
   <button id="next" class="primary" disabled><span id="action">Next</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
  </nav>
@@ -234,6 +235,7 @@ function keydown(e){
  else if(e.currentTarget===document&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();if(!e.repeat)step(e.key==='ArrowRight'?1:-1)}
 }
 document.addEventListener('keydown',keydown);
+el('edit-slide').onclick=()=>window.open('editor.html'+(current?'#'+current.key:''),'_blank','noopener');
 frame.onload=()=>{
  observer?.disconnect();
  let doc;
