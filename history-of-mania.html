@@ -1198,9 +1198,11 @@ function compareWord(){
   }
  }
  window.addEventListener('keydown',waitKey,true);
+ // Increase the presentation pace by 10%, retaining the existing sparkle.
+ const pace=1.1;
  function schedule(delay=3800){
   clearTimeout(timer);
-  if(!reduced.matches&&!wordPaused&&!document.hidden)timer=setTimeout(exchange,delay);
+  if(!reduced.matches&&!wordPaused&&!document.hidden)timer=setTimeout(exchange,delay/pace);
  }
  function showReading(word,reset=false){
   word.querySelector('.word-light')?.remove();
