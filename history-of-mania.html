@@ -491,16 +491,6 @@ body[data-view=thasos] .folio .artefact{transform:none}
 .word-motion circle{fill:none;stroke:currentColor;opacity:.58}
 .word-motion:is(:hover,:focus-visible) circle{opacity:1}
 .word-motion:not(.paused) path:last-of-type,.word-motion.paused path:first-of-type{display:none}
-/* Leave the invitation's space intact while the first reading sequence plays. */
-.word-next{position:relative}
-.word-wait{position:absolute;bottom:.9rem;left:0;right:0;text-align:center;
- color:var(--brass);font:italic 1rem/1.4 var(--serif);pointer-events:none}
-.awaiting-readings :is(.part-forward,#forward){visibility:hidden;pointer-events:none}
-body:not(.awaiting-readings) .word-wait{display:none}
-.word-next .part-forward{animation:word-invitation .75s ease-out}
-.awaiting-readings .word-next .part-forward{animation:none}
-@keyframes word-invitation{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.word-next .part-forward{animation:none}}
 @media(prefers-reduced-motion:no-preference){
  .end-mark>span{transition:opacity .35s .35s ease}
  .mania-word>span:not(.word-light){transition:opacity .42s .08s ease-in,filter .42s .08s ease-in}
@@ -1165,38 +1155,14 @@ function compareReadings(){
 }
 
 // The text in the scan and in the accessible quotation stays exactly as Adams printed it.
-let stopWord=null,wordPaused=false,wordTourSeen=false;
+let stopWord=null,wordPaused=false;
 function compareWord(){
  const words=$('stage').querySelectorAll('.mania-word');
  if(!words.length)return;
  const quote=words[0].closest('blockquote'),button=$('stage').querySelector('.word-motion');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const kind=quote.querySelector('.kind-word');
- const forward=$('stage').querySelector('.part-forward');
  let timer,step=0;
- const total=kind.children.length;
- let waiting=!wordTourSeen&&!reduced.matches&&!new URLSearchParams(location.search).has('editview');
- const wrap=document.createElement('div');
- wrap.className='word-next';
- const prompt=document.createElement('span');
- prompt.className='word-wait';
- prompt.setAttribute('role','status');
- forward.before(wrap);
- wrap.append(forward,prompt);
- document.body.classList.toggle('awaiting-readings',waiting);
- if(waiting)wordPaused=false;
- function release(){
-  waiting=false;
-  wordTourSeen=true;
-  document.body.classList.remove('awaiting-readings');
-  prompt.textContent='';
- }
- function waitKey(e){
-  if(waiting&&e.key==='ArrowRight'&&!panel.open&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey){
-   e.preventDefault();e.stopImmediatePropagation();
-  }
- }
- window.addEventListener('keydown',waitKey,true);
  // 4% slower than the original full sequence (about 22 seconds).
  // Each interpretation occupies two equal beats: mania, then madness.
  const pace=.96,halfReading=1850;
@@ -1234,8 +1200,6 @@ function compareWord(){
    return;
   }
   step++;
-  // All twelve pairings have now been displayed; return to the original reading.
-  if(waiting&&step===total*2)release();
   twinkle(words[0]);
   if(step%2===0)twinkle(kind);
   schedule();
@@ -1246,11 +1210,9 @@ function compareWord(){
   button.title=wordPaused?'Resume word animation':'Pause word animation';
   button.setAttribute('aria-label',button.title);
   if(reduced.matches){
-   if(waiting)release();
    step=0;
    for(const word of words)showReading(word,true);
   }
-  if(waiting)prompt.textContent=wordPaused?'Paused — resume to continue':'Watch the words change…';
   schedule();
  }
  button.onclick=()=>{wordPaused=!wordPaused;update()};
@@ -1259,8 +1221,6 @@ function compareWord(){
  update();
  return ()=>{
   clearTimeout(timer);
-  document.body.classList.remove('awaiting-readings');
-  window.removeEventListener('keydown',waitKey,true);
   document.removeEventListener('visibilitychange',update);
   reduced.removeEventListener('change',update);
  };
