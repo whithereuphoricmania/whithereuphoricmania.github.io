@@ -1205,15 +1205,9 @@ function prepareFolio(){
    tween(1,0,Math.max(140,720*(1-progress)),()=>{
     item.markEl.classList.add('restored');
     item.tab.hidden=tab.hidden=true;
-    item.done=true;
     note.textContent=item.words+'.';
     const next=strips.find(s=>!s.open);
     if(wasFocused&&next)(panel.open?inside.querySelector('.paper-tab:not([hidden])'):next.tab)?.focus({preventScroll:true});
-    if(strips.every(s=>s.done)&&tab===item.tab&&!document.documentElement.classList.contains('hm-editing')){
-     setTimeout(()=>{
-      if(sleeve.isConnected&&!panel.open&&location.hash==='#thasos')location.hash='febrile';
-     },1550);
-    }
    });
   }
   const tilt=n=>{if(!item.open&&!down)tween(0,n,175)};
