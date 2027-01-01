@@ -1197,9 +1197,9 @@ function compareWord(){
   }
  }
  window.addEventListener('keydown',waitKey,true);
- // 4% faster than the original full sequence (about 22 seconds).
+ // 4% slower than the original full sequence (about 22 seconds).
  // Each interpretation occupies two equal beats: mania, then madness.
- const pace=1.04,halfReading=1850;
+ const pace=.96,halfReading=1850;
  function schedule(delay=halfReading){
   clearTimeout(timer);
   if(!reduced.matches&&!wordPaused&&!document.hidden)timer=setTimeout(exchange,delay/pace);
