@@ -503,12 +503,12 @@ body:not(.awaiting-readings) .word-wait{display:none}
 @media(prefers-reduced-motion:reduce){.word-next .part-forward{animation:none}}
 @media(prefers-reduced-motion:no-preference){
  .end-mark>span{transition:opacity .35s .35s ease}
- .mania-word>span:not(.word-light){transition:opacity .58s .16s ease-in,filter .58s .16s ease-in}
+ .mania-word>span:not(.word-light){transition:opacity .42s .08s ease-in,filter .42s .08s ease-in}
  .mania-word>span:not(.current,.word-light){
   filter:blur(.075em)
  }
  .mania-word>span.current{
-  opacity:1;filter:none;transition:opacity .68s .54s ease-out,filter .68s .54s ease-out
+  opacity:1;filter:none;transition:opacity .52s .24s ease-out,filter .52s .24s ease-out
  }
  .word-light{position:absolute;inset:0;pointer-events:none}
  .mania-word:not(.alternate) .word-light{transform:scaleX(-1)}
@@ -1173,8 +1173,7 @@ function compareWord(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const kind=quote.querySelector('.kind-word');
  const forward=$('stage').querySelector('.part-forward');
- let timer,next=0,firstTick=true;
- const readings=new Set([kind.firstElementChild]);
+ let timer,step=0;
  const total=kind.children.length;
  let waiting=!wordTourSeen&&!reduced.matches&&!new URLSearchParams(location.search).has('editview');
  const wrap=document.createElement('div');
@@ -1198,9 +1197,10 @@ function compareWord(){
   }
  }
  window.addEventListener('keydown',waitKey,true);
- // Increase the presentation pace by 10%, retaining the existing sparkle.
- const pace=1.1;
- function schedule(delay=3800){
+ // 4% faster than the original full sequence (about 22 seconds).
+ // Each interpretation occupies two equal beats: mania, then madness.
+ const pace=1.04,halfReading=1850;
+ function schedule(delay=halfReading){
   clearTimeout(timer);
   if(!reduced.matches&&!wordPaused&&!document.hidden)timer=setTimeout(exchange,delay/pace);
  }
@@ -1213,26 +1213,10 @@ function compareWord(){
   reading.classList.add('current');
   const changed=reading!==word.firstElementChild;
   word.classList.toggle('alternate',changed);
-  if(word.classList.contains('kind-word'))quote.classList.toggle('interpreting',changed);
+  quote.classList.toggle('interpreting',Array.from(words).some(w=>w.classList.contains('alternate')));
  }
- function exchange(){
-  // Hover previews and keyboard focus do not interrupt the sequence.
-  // Hold only while a source is opened in the full dialog.
-  if(panel.open){
-   schedule(1200);
-   return;
-  }
-  // On the visitor's first pass, let each reading settle before inviting them onward.
-  if(waiting&&readings.size===total){
-   release();
-   schedule();
-   return;
-  }
-  const word=waiting?(firstTick?words[0]:kind):words[next];
-  if(waiting)firstTick=false;
-  else next=(next+1)%words.length;
+ function twinkle(word){
   showReading(word);
-  if(waiting&&word===kind)readings.add(kind.querySelector('.current'));
   const light=document.createElement('span');
   light.className='word-light';
   light.setAttribute('aria-hidden','true');
@@ -1241,7 +1225,20 @@ function compareWord(){
    if(e.target===light)light.remove();
   });
   word.append(light);
-  schedule(waiting?(word===kind?3400:1800):3800);
+ }
+ function exchange(){
+  // Hover previews and keyboard focus do not interrupt the sequence.
+  // Hold only while a source is opened in the full dialog.
+  if(panel.open){
+   schedule(1200);
+   return;
+  }
+  step++;
+  // All twelve pairings have now been displayed; return to the original reading.
+  if(waiting&&step===total*2)release();
+  twinkle(words[0]);
+  if(step%2===0)twinkle(kind);
+  schedule();
  }
  function update(){
   button.hidden=reduced.matches;
@@ -1250,11 +1247,11 @@ function compareWord(){
   button.setAttribute('aria-label',button.title);
   if(reduced.matches){
    if(waiting)release();
-   next=0;
+   step=0;
    for(const word of words)showReading(word,true);
   }
   if(waiting)prompt.textContent=wordPaused?'Paused — resume to continue':'Watch the words change…';
-  schedule(3300);
+  schedule();
  }
  button.onclick=()=>{wordPaused=!wordPaused;update()};
  reduced.addEventListener('change',update);
