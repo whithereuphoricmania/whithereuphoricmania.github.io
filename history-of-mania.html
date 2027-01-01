@@ -1214,8 +1214,9 @@ function compareWord(){
   if(word.classList.contains('kind-word'))quote.classList.toggle('interpreting',changed);
  }
  function exchange(){
-  // Hold between transitions instead of freezing the letters midway through a fade.
-  if(panel.open||!lens.hidden||quote.querySelector('a:focus-visible')){
+  // Hover previews and keyboard focus do not interrupt the sequence.
+  // Hold only while a source is opened in the full dialog.
+  if(panel.open){
    schedule(1200);
    return;
   }
