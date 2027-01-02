@@ -102,7 +102,15 @@ function editable(){
  const room=visibleRoot();if(!room||!mode)return;
  doc.documentElement.classList.add('hm-editing');
  const list=[...room.querySelectorAll(candidates)].filter(el=>el.textContent.trim()&&el.getClientRects().length&&!el.closest('button,nav,dialog,.source-tip,.entry-tip,[hidden]')&&!el.querySelector('img,svg,button,input,select,textarea,iframe,video,audio,canvas,table,details,[data-trace],[data-word]')&&!el.querySelector(candidates));
- for(const el of list){const path=pathOf(el,room);if(!path)continue;const existing=draft.find(p=>p.book===current.book&&p.slide===current.slide&&p.path.join('.')===path.join('.')&&p.tag===el.tagName);blocks.set(el,{book:current.book,slide:current.slide,path,tag:el.tagName,before:existing?.before??el.innerHTML,label:el.textContent.trim().slice(0,90)});el.contentEditable='true';el.setAttribute('data-hm-edit','');el.spellcheck=false}
+ // A stale edit can have the same position as a newly published passage.
+ // Only inherit its old wording if overlay() actually matched this element.
+ const matched=new Map(applied);
+ for(const el of list){
+  const path=pathOf(el,room);if(!path)continue;
+  const existing=matched.get(el);
+  blocks.set(el,{book:current.book,slide:current.slide,path:existing?.path??path,tag:el.tagName,before:existing?.before??el.innerHTML,label:el.textContent.trim().slice(0,90)});
+  el.contentEditable='true';el.setAttribute('data-hm-edit','');el.spellcheck=false;
+ }
 }
 function setMode(on){mode=on;$('edit-mode').setAttribute('aria-pressed',on);$('preview-mode').setAttribute('aria-pressed',!on);$('hint').textContent=on?'Click any outlined text block to edit it directly. Live preview follows your changes in this browser.':'Explore the slide normally, including original-source hovers and pop-ups.';clearEditing();if(on){closeDialogs();editable()}refreshButtons()}
 function closeDialogs(){for(const d of doc?.querySelectorAll('dialog[open]')||[])try{d.close()}catch{}}
